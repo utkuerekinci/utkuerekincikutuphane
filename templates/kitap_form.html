@@ -8,12 +8,12 @@
 <label class="field">Raf / Yer kodu (isteğe bağlı)<input name="RafKodu" maxlength="60" value="{{ kitap.get('RafKodu') or '' }}" placeholder="QA76.9.D3 E46"></label>
 <label class="field">Basım yılı *<input type="number" name="KitapBasimYili" min="1400" max="{{ max_yil }}" required value="{{ kitap.get('KitapBasimYili') or '' }}"></label>
 <label class="field">Fiyat (TL, tam sayı) *<input type="number" name="Fiyat" min="0" step="1" required value="{{ kitap.get('Fiyat') if kitap.get('Fiyat') is not none else '' }}"></label>
-<label class="field">Yazar *<select name="YazarID" required><option value="">Yazar seçin</option>{% for yazar in yazarlar %}<option value="{{ yazar['YazarID'] }}" {% if kitap.get('YazarID')|string == yazar['YazarID']|string %}selected{% endif %}>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</option>{% endfor %}</select><small>Yazar yoksa katalogdaki Yazarlar bölümünden ekleyin.</small></label>
+<label class="field">Yazar *<select name="YazarID" required><option value="">Yazar seçin</option>{% for yazar in yazarlar %}<option value="{{ yazar['YazarID'] }}" {% if kitap.get('YazarID')|string == yazar['YazarID']|string %}selected{% endif %}>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</option>{% endfor %}</select><small>Yalnızca kayıtlı yazarlar seçilebilir.</small></label>
 <label class="field">Yayınevi *<select name="YayinEviID" required><option value="">Yayınevi seçin</option>{% for yayin in yayinevleri %}<option value="{{ yayin['YayineviID'] }}" {% if kitap.get('YayinEviID')|string == yayin['YayineviID']|string %}selected{% endif %}>{{ yayin['YayineviAdi'] }}</option>{% endfor %}</select></label>
 <label class="field">Kategori *
 <select name="Kategori" id="kitap-kategori" required>{% for kat in kategoriler %}<option value="{{ kat['KategoriAdi'] }}" data-aciklama="{{ kat['Aciklama'] }}" {% if (kitap.get('Kategori') or 'Belirtilmedi') == kat['KategoriAdi'] %}selected{% endif %}>{{ kat['KategoriAdi'] }}</option>{% endfor %}</select>
 <small id="kategori-aciklamasi" class="category-hint" aria-live="polite"></small>
-<small>Yeni kategori eklemek için <a href="{{ url_for('anasayfa') }}#kategoriler">Kategori Yönetimi</a> bölümünü kullanın.</small>
+<small>Yalnızca kayıtlı kategoriler seçilebilir.</small>
 </label>
 <label class="field">Durum *<select name="Durum" required>{% for durum in durumlar %}<option value="{{ durum }}" {% if (kitap.get('Durum') or 'Mevcut') == durum %}selected{% endif %}>{{ durum }}</option>{% endfor %}</select></label>
 <label class="field wide">Kitapta görünen yazar adı (isteğe bağlı)<input name="KitapYazarAdi" maxlength="250" value="{{ kitap.get('KitapYazarAdi') or '' }}" placeholder="Birden fazla yazarlı kitaplar için örn: X &amp; Y"><small>Boş bırakırsanız seçilen yazarın adı kullanılır. Birden çok yazarın göründüğü eski kayıtları korumaya yarar.</small></label>

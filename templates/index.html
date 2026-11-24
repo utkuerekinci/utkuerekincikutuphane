@@ -46,42 +46,21 @@
  </div></nav>{% endif %}
 </section>
 <section class="panel" id="kategoriler">
- <div class="sectionhead"><div><h2>Kategori Yönetimi</h2><p>Yeni kategoriler ve açıklamalar ekleyin. Mevcut açıklamaları güncelleyin.</p></div></div>
- <details class="subform"><summary>+ Yeni Kategori Ekle</summary>
-  <form method="post" action="{{ url_for('kategori_kaydet') }}">
-   <input type="hidden" name="csrf" value="{{ csrf }}">
-   <div class="formgrid">
-    <label class="field wide">Kategori adı *<input name="ad" required minlength="2" maxlength="80" placeholder="Örn: Polisiye ve Gizem"></label>
-    <label class="field wide">Kategori açıklaması *<textarea name="aciklama" required minlength="10" maxlength="600" rows="3" placeholder="Bu kategoride hangi tür kitaplar bulunduğunu açıklayın."></textarea></label>
-   </div>
-   <button class="btn btn-primary" type="submit">Kategoriyi Kaydet</button>
-  </form>
- </details>
+ <div class="sectionhead"><div><h2>Kategoriler</h2><p>Kategori açıklamalarını ve kitap sayılarını inceleyin.</p></div></div>
  <div class="category-grid">
  {% for kat in kategori_kayitlari %}
   <article class="category-card">
    <div class="category-top"><h3>{{ kat['KategoriAdi'] }}</h3><span class="category-count">{{ kat['KitapSayisi'] }} kitap</span></div>
    <p class="category-description">{{ kat['Aciklama'] or 'Bu kategori için henüz açıklama girilmedi.' }}</p>
-   <details class="category-edit"><summary>Açıklamayı düzenle</summary>
-    <form method="post" action="{{ url_for('kategori_aciklamasi_kaydet', kategori_id=kat['KategoriID']) }}">
-     <input type="hidden" name="csrf" value="{{ csrf }}">
-     <label class="field">Açıklama
-      <textarea name="aciklama" rows="3" minlength="10" maxlength="600" required>{{ kat['Aciklama'] }}</textarea>
-     </label>
-     <button class="btn btn-small btn-primary" type="submit">Açıklamayı Kaydet</button>
-    </form>
-   </details>
   </article>
  {% endfor %}
  </div>
 </section>
 <div class="two-panels">
 <section class="panel" id="yazarlar"><div class="sectionhead"><div><h2>Yazarlar</h2><p>{{ yazarlar|length }} yazar kayıtlı</p></div></div>
-<details class="subform"><summary>+ Yeni Yazar Ekle</summary><form method="post" action="{{ url_for('yazar_kaydet') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="formgrid"><label class="field">Ad *<input name="ad" required maxlength="100"></label><label class="field">Soyad *<input name="soyad" required maxlength="100"></label><label class="field">Doğum tarihi<input type="date" name="dogum"></label><label class="field">Ölüm tarihi<input type="date" name="olum"></label></div><button class="btn btn-primary">Yazarı Kaydet</button></form></details>
 <div class="compact-scroll"><table class="compact"><thead><tr><th>Yazar</th><th>Doğum</th><th>Ölüm</th></tr></thead><tbody>{% for yazar in yazarlar %}<tr><td>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</td><td>{{ yazar['YazarDT'] or '—' }}</td><td>{{ yazar['YazarOT'] or '—' }}</td></tr>{% endfor %}</tbody></table></div>
 </section>
 <section class="panel" id="yayinevleri"><div class="sectionhead"><div><h2>Yayınevleri</h2><p>{{ yayinevleri|length }} yayınevi kayıtlı</p></div></div>
-<details class="subform"><summary>+ Yeni Yayınevi Ekle</summary><form method="post" action="{{ url_for('yayinevi_kaydet') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="formgrid"><label class="field wide">Yayınevi adı *<input name="ad" required maxlength="180"></label><label class="field">Kuruluş yılı<input type="number" name="yil" min="1400" max="{{ 2100 }}"></label><label class="field">Şehir<input name="sehir" maxlength="100"></label><label class="field wide">Web sitesi<input type="url" name="url" maxlength="250" placeholder="https://"></label></div><button class="btn btn-primary">Yayınevini Kaydet</button></form></details>
 <div class="compact-scroll"><table class="compact"><thead><tr><th>Yayınevi</th><th>Şehir</th><th>Kuruluş</th></tr></thead><tbody>{% for yayin in yayinevleri %}<tr><td>{{ yayin['YayineviAdi'] }}</td><td>{{ yayin['YayineviSehir'] or '—' }}</td><td>{{ yayin['YayineviKY'] or '—' }}</td></tr>{% endfor %}</tbody></table></div>
 </section>
 </div>
