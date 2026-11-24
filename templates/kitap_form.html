@@ -1,37 +1,42 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Kitap Düzenle' if islem == 'duzenle' else 'Kitap Ekle' }}{% endblock %}
 {% block content %}
-<div class="intro"><div><p class="eyebrow">KATALOG YÖNETİMİ</p><h1>{{ 'Kitap kaydını düzenle' if islem=='duzenle' else 'Yeni kitap ekle' }}</h1><p class="lead">Yayındaki sitede kitap kayıtları Turso veritabanına kaydedilir. Üyelik gerekmez.</p></div><a class="btn btn-light" href="{{ url_for('anasayfa') }}">← Kataloğa dön</a></div>
-<section class="panel form-panel"><form method="post" class="formgrid"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label class="field wide">Kitap adı *<input name="KitapAdi" required maxlength="200" value="{{ kitap.get('KitapAdi') or '' }}"></label>
-<label class="field">ISBN (isteğe bağlı)<input name="ISBN" maxlength="25" value="{{ kitap.get('ISBN') or '' }}" placeholder="978-9750807145"><small>Yeni kitaplar için girilebilir; eski kayıtlarda boş kalabilir.</small></label>
-<label class="field">Raf / Yer kodu (isteğe bağlı)<input name="RafKodu" maxlength="60" value="{{ kitap.get('RafKodu') or '' }}" placeholder="QA76.9.D3 E46"></label>
-<label class="field">Basım yılı *<input type="number" name="KitapBasimYili" min="1400" max="{{ max_yil }}" required value="{{ kitap.get('KitapBasimYili') or '' }}"></label>
-<label class="field">Fiyat (TL, tam sayı) *<input type="number" name="Fiyat" min="0" step="1" required value="{{ kitap.get('Fiyat') if kitap.get('Fiyat') is not none else '' }}"></label>
-<label class="field">Yazar *<select name="YazarID" required><option value="">Yazar seçin</option>{% for yazar in yazarlar %}<option value="{{ yazar['YazarID'] }}" {% if kitap.get('YazarID')|string == yazar['YazarID']|string %}selected{% endif %}>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</option>{% endfor %}</select><small>Yalnızca kayıtlı yazarlar seçilebilir.</small></label>
-<label class="field">Yayınevi *<select name="YayinEviID" required><option value="">Yayınevi seçin</option>{% for yayin in yayinevleri %}<option value="{{ yayin['YayineviID'] }}" {% if kitap.get('YayinEviID')|string == yayin['YayineviID']|string %}selected{% endif %}>{{ yayin['YayineviAdi'] }}</option>{% endfor %}</select></label>
-<label class="field">Kategori *
-<select name="Kategori" id="kitap-kategori" required>{% for kat in kategoriler %}<option value="{{ kat['KategoriAdi'] }}" data-aciklama="{{ kat['Aciklama'] }}" {% if (kitap.get('Kategori') or 'Belirtilmedi') == kat['KategoriAdi'] %}selected{% endif %}>{{ kat['KategoriAdi'] }}</option>{% endfor %}</select>
-<small id="kategori-aciklamasi" class="category-hint" aria-live="polite"></small>
-<small>Yalnızca kayıtlı kategoriler seçilebilir.</small>
-</label>
-<label class="field">Durum *<select name="Durum" required>{% for durum in durumlar %}<option value="{{ durum }}" {% if (kitap.get('Durum') or 'Mevcut') == durum %}selected{% endif %}>{{ durum }}</option>{% endfor %}</select></label>
-<label class="field wide">Kitapta görünen yazar adı (isteğe bağlı)<input name="KitapYazarAdi" maxlength="250" value="{{ kitap.get('KitapYazarAdi') or '' }}" placeholder="Birden fazla yazarlı kitaplar için örn: X &amp; Y"><small>Boş bırakırsanız seçilen yazarın adı kullanılır. Birden çok yazarın göründüğü eski kayıtları korumaya yarar.</small></label>
-<div class="full"><button class="btn btn-primary" type="submit">{{ 'Değişiklikleri Kaydet' if islem=='duzenle' else 'Kitabı Kaydet' }}</button><a class="btn btn-light" href="{{ url_for('anasayfa') }}">İptal</a></div>
-</form></section>
+<div class="page-heading">
+  <div><p class="eyebrow">KATALOĞA KATKI / {{ 'KAYDI GÜNCELLE' if islem == 'duzenle' else 'YENİ HİKÂYE' }}</p><h1>{{ 'Bir kitabın hikâyesini' if islem == 'duzenle' else 'Raflara yeni bir' }} <em>{{ 'yenile.' if islem == 'duzenle' else 'kitap ekle.' }}</em></h1><p class="lead">{{ 'Kitabın bilgilerini düzenleyip Turso veritabanına kaydedebilirsin.' if islem == 'duzenle' else 'Kitabını koleksiyona ekle. Üyelik veya giriş yapman gerekmiyor.' }}</p></div>
+  <a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">← Kataloğa dön</a>
+</div>
+<div class="form-layout">
+  <aside class="form-sidebar"><div class="form-sidebar-book" aria-hidden="true"><span class="form-sidebar-edition">KÜTÜPHANE / UE</span><div class="form-sidebar-motif">✳</div><strong>HER KİTAP<br>YENİ BİR<br>KAPI.</strong><span class="form-sidebar-bottom">EST. 2026</span></div><h2>Bir kitap, yeni bir başlangıç.</h2><p>Kitap adı, yazarı, yayınevi ve kategorisi gibi bilgileri doldur. Kayıtlar bulut veritabanına kaydedilir.</p><div class="sidebar-note"><span aria-hidden="true">↗</span> Yazar, yayınevi ve kategori alanlarında yalnızca mevcut seçenekleri kullanabilirsin.</div></aside>
+  <section class="form-panel" aria-label="Kitap kayıt formu">
+    <div class="form-panel-head"><span>01 / KİTAP BİLGİLERİ</span><span>* zorunlu alan</span></div>
+    <form method="post" class="formgrid"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field wide">Kitabın adı *<input name="KitapAdi" required maxlength="200" value="{{ kitap.get('KitapAdi') or '' }}" placeholder="Kitabın tam adını yaz"></label>
+      <label class="field">Yazar *<select name="YazarID" required><option value="">Yazar seç</option>{% for yazar in yazarlar %}<option value="{{ yazar['YazarID'] }}" {% if kitap.get('YazarID')|string == yazar['YazarID']|string %}selected{% endif %}>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</option>{% endfor %}</select><small>Yalnızca kayıtlı yazarlar seçilebilir.</small></label>
+      <label class="field">Yayınevi *<select name="YayinEviID" required><option value="">Yayınevi seç</option>{% for yayin in yayinevleri %}<option value="{{ yayin['YayineviID'] }}" {% if kitap.get('YayinEviID')|string == yayin['YayineviID']|string %}selected{% endif %}>{{ yayin['YayineviAdi'] }}</option>{% endfor %}</select></label>
+      <label class="field">Basım yılı *<input type="number" name="KitapBasimYili" min="1400" max="{{ max_yil }}" required value="{{ kitap.get('KitapBasimYili') or '' }}" placeholder="Örn. 2020"></label>
+      <label class="field">Fiyat (TL) *<input type="number" name="Fiyat" min="0" step="1" required value="{{ kitap.get('Fiyat') if kitap.get('Fiyat') is not none else '' }}" placeholder="Örn. 250"></label>
+      <div class="form-divider full"><span>02 / KATALOG DETAYLARI</span></div>
+      <label class="field">ISBN (isteğe bağlı)<input name="ISBN" maxlength="25" value="{{ kitap.get('ISBN') or '' }}" placeholder="978-9750807145"><small>Kitapta yazıyorsa ekle; bilmiyorsan boş bırak.</small></label>
+      <label class="field">Raf / Yer kodu (isteğe bağlı)<input name="RafKodu" maxlength="60" value="{{ kitap.get('RafKodu') or '' }}" placeholder="Örn. TED-001"></label>
+      <label class="field">Kategori *<select name="Kategori" id="kitap-kategori" required>{% for kat in kategoriler %}<option value="{{ kat['KategoriAdi'] }}" data-aciklama="{{ kat['Aciklama'] }}" {% if (kitap.get('Kategori') or 'Belirtilmedi') == kat['KategoriAdi'] %}selected{% endif %}>{{ kat['KategoriAdi'] }}</option>{% endfor %}</select><small id="kategori-aciklamasi" class="category-hint" aria-live="polite"></small><small>Yalnızca kayıtlı kategoriler seçilebilir.</small></label>
+      <label class="field">Durum *<select name="Durum" required>{% for durum in durumlar %}<option value="{{ durum }}" {% if (kitap.get('Durum') or 'Mevcut') == durum %}selected{% endif %}>{{ durum }}</option>{% endfor %}</select><small>Rafta mı, ödünçte mi?</small></label>
+      <label class="field wide">Kitapta görünen yazar adı (isteğe bağlı)<input name="KitapYazarAdi" maxlength="250" value="{{ kitap.get('KitapYazarAdi') or '' }}" placeholder="Birden fazla yazarlı kitaplar için"><small>Boş bırakırsan seçilen yazarın adı kullanılır. Çok yazarlı mevcut kayıtları korumak için kullanılabilir.</small></label>
+      <div class="full form-submit"><button class="btn btn-primary" type="submit">{{ 'Değişiklikleri Kaydet' if islem == 'duzenle' else 'Kitabı Koleksiyona Ekle' }} <span aria-hidden="true">↗</span></button><a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">Vazgeç</a></div>
+    </form>
+  </section>
+</div>
 {% endblock %}
-
 {% block page_scripts %}
 <script>
 (function () {
-  const alan = document.getElementById("kitap-kategori");
-  const aciklama = document.getElementById("kategori-aciklamasi");
+  const alan = document.getElementById('kitap-kategori');
+  const aciklama = document.getElementById('kategori-aciklamasi');
   if (!alan || !aciklama) return;
   function yenile() {
     const secili = alan.options[alan.selectedIndex];
-    aciklama.textContent = secili ? secili.dataset.aciklama || "Bu kategoriye henüz açıklama girilmedi." : "";
+    aciklama.textContent = secili ? secili.dataset.aciklama || 'Bu kategori için henüz açıklama girilmedi.' : '';
   }
-  alan.addEventListener("change", yenile);
+  alan.addEventListener('change', yenile);
   yenile();
 })();
 </script>

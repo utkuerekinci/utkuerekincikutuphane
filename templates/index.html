@@ -1,67 +1,100 @@
 {% extends 'base.html' %}
-{% block title %}Kütüphane Kataloğu{% endblock %}
+{% block title %}Koleksiyon{% endblock %}
 {% block content %}
-<div class="intro"><div><p class="eyebrow">DİJİTAL KÜTÜPHANE KATALOĞU</p><h1>Kitap koleksiyonu</h1><p class="lead">Kitapları arayın, filtreleyin ve katalog kayıtlarını inceleyin. Herkes yeni kayıt ekleyebilir, kitapları düzenleyebilir, silebilir veya ödünç durumunu değiştirebilir.</p></div><a class="btn btn-primary" href="{{ url_for('kitap_ekle') }}">+ Yeni Kitap Ekle</a></div>
-<section class="recommend-banner" aria-label="Rastgele kitap önerisi">
- <div><span class="recommend-icon" aria-hidden="true">🎲</span><strong>Bugün Ne Okusam?</strong><p>Karar veremiyorsan, kütüphaneden sana rastgele bir kitap seçelim.</p></div>
- <a class="btn btn-primary" href="{{ url_for('bugun_ne_okusam') }}">Bana Kitap Öner</a>
+<section class="editorial-hero" aria-label="Kütüphane ana bölümü">
+  <div class="hero-copy">
+    <p class="eyebrow hero-eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> KİTAPLARIN BULUŞMA NOKTASI</p>
+    <h1>Her raf bir <em>yolculuk.</em><br>Her kitap yeni bir <span class="heading-underline">dünya.</span></h1>
+    <p class="lead hero-lead">Kimi zaman bildiğin bir yazar, kimi zaman hiç tanımadığın bir hikâye. Koleksiyonu keşfet, aradığını bul veya kendi kitabını ekle.</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="#katalog">Koleksiyonu Keşfet <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="{{ url_for('kitap_ekle') }}">Koleksiyona kitap ekle <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero-bottom"><span class="hero-rule" aria-hidden="true"></span><span>BU KÜTÜPHANE HEPİMİZE AÇIK.</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span>
+    <div class="hero-art-top">ÖYKÜLER · FİKİRLER · KEŞİFLER</div>
+    <div class="book-collection">
+      <div class="book-volume volume-a"><span>01</span><strong>FİKİR</strong><i></i></div>
+      <div class="book-volume volume-b"><span>02</span><strong>HİKÂYE</strong><i></i></div>
+      <div class="book-volume volume-c"><span>03</span><strong>KEŞİF</strong><i></i></div>
+      <div class="book-volume volume-d"><span>04</span><strong>MERAK</strong><i></i></div>
+      <div class="book-volume volume-e"><span>05</span><strong>OKU</strong><i></i></div>
+    </div>
+    <div class="hero-art-stamp"><strong>UE</strong><span>READING<br>CLUB</span></div>
+    <div class="hero-art-foot">SAYFALAR ARASINDA KAYBOL.</div>
+  </div>
 </section>
-<section class="stats" aria-label="Kütüphane istatistikleri">
- <div class="stat"><span>Toplam kitap</span><strong>{{ istatistik['toplam'] or 0 }}</strong></div>
- <div class="stat"><span>Rafta mevcut</span><strong class="green">{{ istatistik['mevcut'] or 0 }}</strong></div>
- <div class="stat"><span>Ödünçte</span><strong class="amber">{{ istatistik['odunc'] or 0 }}</strong></div>
- <div class="stat"><span>Listelenen sonuç</span><strong>{{ filtre_sayisi }}</strong></div>
+
+<section class="reading-callout" aria-label="Rastgele kitap önerisi">
+  <div class="reading-symbol" aria-hidden="true">✳</div>
+  <div class="reading-copy"><p class="mini-label">BUGÜNÜN KÜÇÜK SÜRPRİZİ</p><h2>Ne okuyacağına karar veremedin mi?</h2><p>Bir sonraki kitabın belki de hiç beklemediğin bir raftadır.</p></div>
+  <a class="btn btn-dark" href="{{ url_for('bugun_ne_okusam') }}">Bugün Ne Okusam? <span aria-hidden="true">↗</span></a>
 </section>
-{% if istatistik['belirsiz'] %}<p class="info-line">{{ istatistik['belirsiz'] }} eski kitabın ödünç durumu henüz belirtilmemiş. Kitap durumunu tablodan değiştirebilirsiniz.</p>{% endif %}
-<section class="panel" aria-label="Katalog arama filtreleme">
- <form method="get" action="{{ url_for('anasayfa') }}" class="searchgrid">
-  <label class="field wide">Kitap ara<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Kitap adı, yazar, ISBN, yayınevi veya raf kodu"></label>
-  <label class="field">Kategori<select name="kategori"><option value="">Tüm kategoriler</option>{% for secenek in kategoriler %}<option value="{{ secenek }}" {% if kategori == secenek %}selected{% endif %}>{{ secenek }}</option>{% endfor %}</select></label>
-  <label class="field">Durum<select name="durum"><option value="">Tüm durumlar</option><option value="Mevcut" {% if durum == 'Mevcut' %}selected{% endif %}>Mevcut</option><option value="Ödünçte" {% if durum == 'Ödünçte' %}selected{% endif %}>Ödünçte</option><option value="Belirtilmedi" {% if durum == 'Belirtilmedi' %}selected{% endif %}>Belirtilmedi</option></select></label>
-  <label class="field">Sırala<select name="sirala">{% for key,(etiket,_) in siralama_secenekleri.items() %}<option value="{{ key }}" {% if sirala == key %}selected{% endif %}>{{ etiket }}</option>{% endfor %}</select></label>
-  <div class="search-actions"><button class="btn btn-primary" type="submit">Ara / Filtrele</button><a class="btn btn-light" href="{{ url_for('anasayfa') }}">Temizle</a></div>
- </form>
+
+<section class="stats" aria-label="Koleksiyon istatistikleri">
+  <div class="stat"><span class="stat-index">01 / KOLEKSİYON</span><strong>{{ istatistik['toplam'] or 0 }}</strong><span class="stat-label">Toplam kitap</span></div>
+  <div class="stat"><span class="stat-index">02 / RAFLARDA</span><strong>{{ istatistik['mevcut'] or 0 }}</strong><span class="stat-label">Mevcut kitap</span></div>
+  <div class="stat"><span class="stat-index">03 / OKUNUYOR</span><strong>{{ istatistik['odunc'] or 0 }}</strong><span class="stat-label">Ödünçteki kitap</span></div>
+  <div class="stat"><span class="stat-index">04 / SONUÇLAR</span><strong>{{ filtre_sayisi }}</strong><span class="stat-label">Listelenen kayıt</span></div>
 </section>
-<section class="panel" id="katalog">
- <div class="sectionhead"><div><h2>Kitaplar</h2><p>{{ filtre_sayisi }} kayıt bulundu</p></div></div>
- {% if kitaplar %}
- <div class="table-scroll"><table><thead><tr><th>ID</th><th>Kitap</th><th>Yazar</th><th>Yayınevi / Yıl</th><th>Kategori</th><th>Fiyat</th><th>Raf</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
- {% for kitap in kitaplar %}
- <tr><td class="muted">#{{ kitap['KitapID'] }}</td>
- <td><strong class="book-title">{{ kitap['KitapAdi'] }}</strong>{% if kitap['ISBN'] %}<small class="sub">ISBN: {{ kitap['ISBN'] }}</small>{% endif %}</td>
- <td>{{ kitap['KitapYazarAdi'] or 'Belirtilmedi' }}</td>
- <td>{{ kitap['KitapYayinevi'] or 'Belirtilmedi' }}<small class="sub">{{ kitap['KitapBasimYili'] or '—' }}</small></td>
- <td><span class="pill neutral">{{ kitap['Kategori'] or 'Belirtilmedi' }}</span></td>
- <td>{{ kitap['Fiyat'] if kitap['Fiyat'] is not none else '—' }} TL</td>
- <td><code>{{ kitap['RafKodu'] or '—' }}</code></td>
- <td><form class="inline-form" method="post" action="{{ url_for('durum_degistir',kitap_id=kitap['KitapID']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="pill status {% if kitap['Durum']=='Ödünçte' %}borrowed{% elif kitap['Durum']=='Mevcut' %}available{% else %}neutral{% endif %}" type="submit" title="Durumu değiştir">{{ kitap['Durum'] or 'Belirtilmedi' }}</button></form></td>
- <td class="actions"><a class="btn btn-small btn-light" href="{{ url_for('kitap_duzenle',kitap_id=kitap['KitapID']) }}">Düzenle</a><form class="inline-form" method="post" action="{{ url_for('kitap_sil',kitap_id=kitap['KitapID']) }}" onsubmit="return confirm('Bu kitap Turso veritabanından kalıcı olarak silinecek. Devam edilsin mi?');"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-small btn-danger" type="submit">Sil</button></form></td>
- </tr>{% endfor %}
- </tbody></table></div>
- {% else %}<p class="empty">Bu arama veya filtreyle eşleşen kitap bulunamadı.</p>{% endif %}
- {% if toplam_sayfa > 1 %}
- <nav class="pagination" aria-label="Sayfalama"><span>Sayfa {{ sayfa }} / {{ toplam_sayfa }}</span><div>
- {% if sayfa > 1 %}<a class="btn btn-light" href="{{ url_for('anasayfa',q=q,kategori=kategori,durum=durum,sirala=sirala,sayfa=sayfa-1) }}">← Önceki</a>{% endif %}
- {% if sayfa < toplam_sayfa %}<a class="btn btn-light" href="{{ url_for('anasayfa',q=q,kategori=kategori,durum=durum,sirala=sirala,sayfa=sayfa+1) }}">Sonraki →</a>{% endif %}
- </div></nav>{% endif %}
+{% if istatistik['belirsiz'] %}<p class="info-line">{{ istatistik['belirsiz'] }} kitabın ödünç durumu henüz belirtilmemiş. Katalogdaki durum etiketine dokunarak değiştirebilirsin.</p>{% endif %}
+
+<section class="catalog-area" id="katalog">
+  <div class="section-intro">
+    <div><p class="eyebrow">01 / KİTAPLIĞA GÖZ AT</p><h2>Koleksiyonu <em>keşfet.</em></h2></div>
+    <p>Bir isim, bir konu, bir yıl... Aradığın kitabı bulmak için birçok yol var.</p>
+  </div>
+  <div class="filter-panel" aria-label="Katalogda arama ve filtreleme">
+    <form method="get" action="{{ url_for('anasayfa') }}" class="searchgrid">
+      <label class="field wide">Ne arıyorsun?<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Kitap adı, yazar, ISBN veya raf kodu..."></label>
+      <label class="field">Kategori<select name="kategori"><option value="">Tüm kategoriler</option>{% for secenek in kategoriler %}<option value="{{ secenek }}" {% if kategori == secenek %}selected{% endif %}>{{ secenek }}</option>{% endfor %}</select></label>
+      <label class="field">Kitap durumu<select name="durum"><option value="">Tüm durumlar</option><option value="Mevcut" {% if durum == 'Mevcut' %}selected{% endif %}>Mevcut</option><option value="Ödünçte" {% if durum == 'Ödünçte' %}selected{% endif %}>Ödünçte</option><option value="Belirtilmedi" {% if durum == 'Belirtilmedi' %}selected{% endif %}>Belirtilmedi</option></select></label>
+      <label class="field">Sıralama<select name="sirala">{% for key,(etiket,_) in siralama_secenekleri.items() %}<option value="{{ key }}" {% if sirala == key %}selected{% endif %}>{{ etiket }}</option>{% endfor %}</select></label>
+      <div class="search-actions"><button class="btn btn-primary" type="submit">Sonuçları Göster <span aria-hidden="true">↗</span></button><a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">Temizle</a></div>
+    </form>
+  </div>
+  <div class="catalog-toolbar"><div><h3>Kitap Rafı</h3><p>{{ filtre_sayisi }} kitap bulundu · Sayfa {{ sayfa }} / {{ toplam_sayfa }}</p></div><span class="catalog-view-note">KAPAK GÖRÜNÜMÜ <span aria-hidden="true">▦</span></span></div>
+  {% if kitaplar %}
+  <div class="book-grid">
+    {% for kitap in kitaplar %}
+    <article class="book-card">
+      <div class="book-card-main">
+        <div class="book-cover cover-style-{{ loop.index0 % 5 }}" aria-hidden="true"><span class="cover-number">UE / {{ '%03d'|format(kitap['KitapID']) }}</span><span class="cover-center"><i class="cover-decoration">✳</i><strong>{{ kitap['KitapAdi'] }}</strong><small>{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</small></span><span class="cover-foot">UTKU EREKİNCİ KÜTÜPHANESİ</span></div>
+        <div class="book-card-text">
+          <span class="category-label">{{ kitap['Kategori'] or 'Belirtilmedi' }}</span>
+          <h4>{{ kitap['KitapAdi'] }}</h4>
+          <p class="book-byline">{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</p>
+          <div class="book-meta"><span>{{ kitap['KitapYayinevi'] or 'Yayınevi belirtilmedi' }}</span><span>{{ kitap['KitapBasimYili'] or 'Yıl belirtilmedi' }}</span></div>
+          <form class="status-form" method="post" action="{{ url_for('durum_degistir', kitap_id=kitap['KitapID']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="status-tag {% if kitap['Durum']=='Ödünçte' %}borrowed{% elif kitap['Durum']=='Mevcut' %}available{% else %}neutral{% endif %}" type="submit" title="Kitabın durumunu değiştirmek için tıkla"><span class="status-dot" aria-hidden="true"></span>{{ kitap['Durum'] or 'Belirtilmedi' }} <span aria-hidden="true">↻</span></button></form>
+        </div>
+      </div>
+      <div class="book-card-details"><span><small>RAF KODU</small><strong>{{ kitap['RafKodu'] or '—' }}</strong></span><span><small>FİYAT</small><strong>{{ kitap['Fiyat'] if kitap['Fiyat'] is not none else '—' }} TL</strong></span>{% if kitap['ISBN'] %}<span class="detail-isbn"><small>ISBN</small><strong>{{ kitap['ISBN'] }}</strong></span>{% endif %}</div>
+      <div class="book-card-actions"><a class="btn btn-small btn-outline" href="{{ url_for('kitap_duzenle', kitap_id=kitap['KitapID']) }}">Düzenle <span aria-hidden="true">↗</span></a><form class="inline-form" method="post" action="{{ url_for('kitap_sil', kitap_id=kitap['KitapID']) }}" onsubmit="return confirm('Bu kitap veritabanından kalıcı olarak silinecek. Devam edilsin mi?');"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-small btn-danger" type="submit">Sil</button></form></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty"><span aria-hidden="true">⌕</span><h3>Burada henüz bir kitap yok.</h3><p>Filtreleri değiştirmeyi veya aramayı temizlemeyi deneyebilirsin.</p><a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">Filtreleri temizle</a></div>{% endif %}
+  {% if toplam_sayfa > 1 %}
+  <nav class="pagination" aria-label="Katalog sayfaları"><span>{{ sayfa }} / {{ toplam_sayfa }} sayfa</span><div>{% if sayfa > 1 %}<a class="btn btn-light" href="{{ url_for('anasayfa',q=q,kategori=kategori,durum=durum,sirala=sirala,sayfa=sayfa-1) }}#katalog">← Önceki</a>{% endif %}{% if sayfa < toplam_sayfa %}<a class="btn btn-light" href="{{ url_for('anasayfa',q=q,kategori=kategori,durum=durum,sirala=sirala,sayfa=sayfa+1) }}#katalog">Sonraki →</a>{% endif %}</div></nav>
+  {% endif %}
 </section>
-<section class="panel" id="kategoriler">
- <div class="sectionhead"><div><h2>Kategoriler</h2><p>Kategori açıklamalarını ve kitap sayılarını inceleyin.</p></div></div>
- <div class="category-grid">
- {% for kat in kategori_kayitlari %}
-  <article class="category-card">
-   <div class="category-top"><h3>{{ kat['KategoriAdi'] }}</h3><span class="category-count">{{ kat['KitapSayisi'] }} kitap</span></div>
-   <p class="category-description">{{ kat['Aciklama'] or 'Bu kategori için henüz açıklama girilmedi.' }}</p>
-  </article>
- {% endfor %}
- </div>
+
+<section class="categories-section" id="kategoriler">
+  <div class="section-intro"><div><p class="eyebrow">02 / KONULARA GÖRE</p><h2>Bir konu seç, <em>derinleş.</em></h2></div><p>Koleksiyondaki kategoriler ve onların kısa açıklamaları.</p></div>
+  <div class="category-grid">
+    {% for kat in kategori_kayitlari %}
+    <article class="category-card"><span class="category-ordinal">{{ '%02d'|format(loop.index) }}</span><div class="category-text"><h3>{{ kat['KategoriAdi'] }}</h3><p>{{ kat['Aciklama'] or 'Bu kategori için henüz açıklama girilmedi.' }}</p><a href="{{ url_for('anasayfa', kategori=kat['KategoriAdi']) }}#katalog" class="category-link">Bu kategorideki kitaplar <span aria-hidden="true">↗</span></a></div><span class="category-count">{{ kat['KitapSayisi'] }} kitap</span></article>
+    {% else %}<p class="empty">Henüz kategori bulunmuyor.</p>{% endfor %}
+  </div>
 </section>
-<div class="two-panels">
-<section class="panel" id="yazarlar"><div class="sectionhead"><div><h2>Yazarlar</h2><p>{{ yazarlar|length }} yazar kayıtlı</p></div></div>
-<div class="compact-scroll"><table class="compact"><thead><tr><th>Yazar</th><th>Doğum</th><th>Ölüm</th></tr></thead><tbody>{% for yazar in yazarlar %}<tr><td>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</td><td>{{ yazar['YazarDT'] or '—' }}</td><td>{{ yazar['YazarOT'] or '—' }}</td></tr>{% endfor %}</tbody></table></div>
+
+<section class="directory-section" aria-label="Kütüphane dizini">
+  <div class="section-intro"><div><p class="eyebrow">03 / KOLEKSİYONUN İZİNDE</p><h2>İsimler &amp; <em>yayınevleri.</em></h2></div><p>Yazarlar ve yayınevleri yalnızca görüntülenir; yeni kayıt ekleme kapalıdır.</p></div>
+  <div class="two-panels">
+    <section class="directory-panel" id="yazarlar"><div class="directory-head"><span aria-hidden="true">✦</span><div><h3>Yazarlar</h3><p>{{ yazarlar|length }} kayıt</p></div></div><div class="compact-scroll"><table class="compact"><thead><tr><th>Yazar</th><th>Doğum</th><th>Ölüm</th></tr></thead><tbody>{% for yazar in yazarlar %}<tr><td>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</td><td>{{ yazar['YazarDT'] or '—' }}</td><td>{{ yazar['YazarOT'] or '—' }}</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="directory-panel" id="yayinevleri"><div class="directory-head"><span aria-hidden="true">✳</span><div><h3>Yayınevleri</h3><p>{{ yayinevleri|length }} kayıt</p></div></div><div class="compact-scroll"><table class="compact"><thead><tr><th>Yayınevi</th><th>Şehir</th><th>Kuruluş</th></tr></thead><tbody>{% for yayin in yayinevleri %}<tr><td>{{ yayin['YayineviAdi'] }}</td><td>{{ yayin['YayineviSehir'] or '—' }}</td><td>{{ yayin['YayineviKY'] or '—' }}</td></tr>{% endfor %}</tbody></table></div></section>
+  </div>
 </section>
-<section class="panel" id="yayinevleri"><div class="sectionhead"><div><h2>Yayınevleri</h2><p>{{ yayinevleri|length }} yayınevi kayıtlı</p></div></div>
-<div class="compact-scroll"><table class="compact"><thead><tr><th>Yayınevi</th><th>Şehir</th><th>Kuruluş</th></tr></thead><tbody>{% for yayin in yayinevleri %}<tr><td>{{ yayin['YayineviAdi'] }}</td><td>{{ yayin['YayineviSehir'] or '—' }}</td><td>{{ yayin['YayineviKY'] or '—' }}</td></tr>{% endfor %}</tbody></table></div>
-</section>
-</div>
 {% endblock %}

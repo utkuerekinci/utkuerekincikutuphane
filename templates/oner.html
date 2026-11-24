@@ -1,31 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Bugün Ne Okusam?{% endblock %}
 {% block content %}
-<section class="panel recommendation-page">
-  <p class="eyebrow">KÜTÜPHANEDEN BİR ÖNERİ</p>
-  <h1>Bugün Ne Okusam? 🎲</h1>
-  <p class="lead">Kitap seçmekte kararsızsan şansını dene. Üyelik gerekmiyor.</p>
+<section class="recommendation-page" aria-label="Rastgele kitap önerisi">
+  <div class="page-heading"><div><p class="eyebrow">SÜRPRİZ BİR SAYFA / 01</p><h1>Bugün <em>ne okusam?</em></h1><p class="lead">Bazen en güzel hikâyeler hiç planlamadıklarımızdır. Bir kitabı şansa bırak!</p></div><a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">← Kataloğa dön</a></div>
   {% if kitap %}
-  <article class="recommend-book">
-    <p class="eyebrow">SENİN İÇİN SEÇTİĞİMİZ KİTAP</p>
-    <h2>{{ kitap['KitapAdi'] }}</h2>
-    <dl class="recommend-detail">
-      <div><dt>Yazar</dt><dd>{{ kitap['KitapYazarAdi'] or 'Belirtilmedi' }}</dd></div>
-      <div><dt>Yayınevi</dt><dd>{{ kitap['KitapYayinevi'] or 'Belirtilmedi' }}</dd></div>
-      <div><dt>Basım yılı</dt><dd>{{ kitap['KitapBasimYili'] or 'Belirtilmedi' }}</dd></div>
-      <div><dt>Kategori</dt><dd>{{ kitap['Kategori'] or 'Belirtilmedi' }}</dd></div>
-      <div><dt>Raf</dt><dd>{{ kitap['RafKodu'] or 'Belirtilmedi' }}</dd></div>
-      <div><dt>Durum</dt><dd><span class="pill {% if kitap['Durum']=='Mevcut' %}available{% elif kitap['Durum']=='Ödünçte' %}borrowed{% else %}neutral{% endif %}">{{ kitap['Durum'] or 'Belirtilmedi' }}</span></dd></div>
-    </dl>
-    {% if kitap['Durum'] == 'Ödünçte' %}<p class="info-line">Bu kitap şu anda ödünçte görünüyor.</p>{% elif kitap['Durum'] == 'Belirtilmedi' %}<p class="info-line">Bu kitabın rafta olup olmadığı henüz belirtilmemiş.</p>{% endif %}
-  </article>
-  <div class="recommend-buttons">
-    <a class="btn btn-primary" href="{{ url_for('bugun_ne_okusam', onceki=kitap['KitapID']) }}">🎲 Başka Kitap Öner</a>
-    <a class="btn btn-light" href="{{ url_for('anasayfa', q=kitap['KitapAdi']) }}">Katalogda Gör</a>
+  <div class="recommendation-layout">
+    <div class="recommend-cover-area" aria-hidden="true"><span class="recommend-star">✳</span><div class="recommend-cover"><span>UTKU EREKİNCİ / KÜTÜPHANE</span><strong>{{ kitap['KitapAdi'] }}</strong><small>{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</small><i>UE / {{ '%03d'|format(kitap['KitapID']) }}</i></div><p>SANA ÖZEL RASTGELE SEÇİM</p></div>
+    <div class="recommend-copy"><p class="eyebrow">RAFLARDAN GELEN SÜRPRİZ</p><h2>{{ kitap['KitapAdi'] }}</h2><p class="recommend-author">{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</p><span class="status-tag static {% if kitap['Durum']=='Mevcut' %}available{% elif kitap['Durum']=='Ödünçte' %}borrowed{% else %}neutral{% endif %}"><span class="status-dot" aria-hidden="true"></span>{{ kitap['Durum'] or 'Belirtilmedi' }}</span>
+      <dl class="recommend-detail"><div><dt>Yayınevi</dt><dd>{{ kitap['KitapYayinevi'] or 'Belirtilmedi' }}</dd></div><div><dt>Basım yılı</dt><dd>{{ kitap['KitapBasimYili'] or 'Belirtilmedi' }}</dd></div><div><dt>Kategori</dt><dd>{{ kitap['Kategori'] or 'Belirtilmedi' }}</dd></div><div><dt>Raf kodu</dt><dd>{{ kitap['RafKodu'] or 'Belirtilmedi' }}</dd></div></dl>
+      {% if kitap['Durum'] == 'Ödünçte' %}<p class="info-line">Bu kitap şu anda ödünçte görünüyor.</p>{% elif kitap['Durum'] == 'Belirtilmedi' %}<p class="info-line">Bu kitabın rafta olup olmadığı henüz belirtilmemiş.</p>{% endif %}
+      <div class="recommend-buttons"><a class="btn btn-primary" href="{{ url_for('bugun_ne_okusam', onceki=kitap['KitapID']) }}">Başka Kitap Öner <span aria-hidden="true">↗</span></a><a class="btn btn-light" href="{{ url_for('anasayfa', q=kitap['KitapAdi']) }}#katalog">Katalogda Gör</a></div>
+      <p class="recommend-note">Öneriler koleksiyondaki kitaplar arasından rastgele seçilir; mümkün olduğunda raftaki kitaplara öncelik verilir.</p>
+    </div>
   </div>
-  {% else %}
-  <p class="empty">Henüz önerilecek kitap bulunamadı. Kataloğa yeni kitap eklendiğinde burada öneriler çıkacak.</p>
-  <a class="btn btn-light" href="{{ url_for('anasayfa') }}">Kataloğa Dön</a>
-  {% endif %}
+  {% else %}<div class="empty"><h2>Önerilecek kitap bulunamadı.</h2><p>Kataloğa ilk kitap eklendiğinde burada görünecek.</p><a class="btn btn-primary" href="{{ url_for('anasayfa') }}">Kataloğa Dön</a></div>{% endif %}
 </section>
 {% endblock %}
