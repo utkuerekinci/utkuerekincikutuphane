@@ -13,6 +13,7 @@
   <nav aria-label="Üst menü" class="nav">
    <a href="{{ url_for('anasayfa') }}">Katalog</a>
    <a href="{{ url_for('bugun_ne_okusam') }}">🎲 Bugün Ne Okusam?</a>
+   <a href="{{ url_for('anasayfa') }}#kategoriler">Kategoriler</a>
    <a href="{{ url_for('anasayfa') }}#yazarlar">Yazarlar</a>
    <a href="{{ url_for('anasayfa') }}#yayinevleri">Yayınevleri</a>
    <a class="btn btn-primary" href="{{ url_for('kitap_ekle') }}">+ Kitap Ekle</a>
@@ -24,6 +25,7 @@
  <div class="notice {{ 'notice-success' if tur == 'success' else 'notice-error' }}" role="status">{{ mesaj }}</div>
  {% endfor %}
  {% block content %}{% endblock %}
+ {% block page_scripts %}{% endblock %}
 </main>
 <footer class="footer"><div class="container">Veri Tabanı Yönetim Sistemleri · Utku Erekinci Kütüphanesi <span>· Python / Flask / Turso</span></div></footer>
 </body>

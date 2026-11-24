@@ -45,6 +45,36 @@
  {% if sayfa < toplam_sayfa %}<a class="btn btn-light" href="{{ url_for('anasayfa',q=q,kategori=kategori,durum=durum,sirala=sirala,sayfa=sayfa+1) }}">Sonraki →</a>{% endif %}
  </div></nav>{% endif %}
 </section>
+<section class="panel" id="kategoriler">
+ <div class="sectionhead"><div><h2>Kategori Yönetimi</h2><p>Yeni kategoriler ve açıklamalar ekleyin. Mevcut açıklamaları güncelleyin.</p></div></div>
+ <details class="subform"><summary>+ Yeni Kategori Ekle</summary>
+  <form method="post" action="{{ url_for('kategori_kaydet') }}">
+   <input type="hidden" name="csrf" value="{{ csrf }}">
+   <div class="formgrid">
+    <label class="field wide">Kategori adı *<input name="ad" required minlength="2" maxlength="80" placeholder="Örn: Polisiye ve Gizem"></label>
+    <label class="field wide">Kategori açıklaması *<textarea name="aciklama" required minlength="10" maxlength="600" rows="3" placeholder="Bu kategoride hangi tür kitaplar bulunduğunu açıklayın."></textarea></label>
+   </div>
+   <button class="btn btn-primary" type="submit">Kategoriyi Kaydet</button>
+  </form>
+ </details>
+ <div class="category-grid">
+ {% for kat in kategori_kayitlari %}
+  <article class="category-card">
+   <div class="category-top"><h3>{{ kat['KategoriAdi'] }}</h3><span class="category-count">{{ kat['KitapSayisi'] }} kitap</span></div>
+   <p class="category-description">{{ kat['Aciklama'] or 'Bu kategori için henüz açıklama girilmedi.' }}</p>
+   <details class="category-edit"><summary>Açıklamayı düzenle</summary>
+    <form method="post" action="{{ url_for('kategori_aciklamasi_kaydet', kategori_id=kat['KategoriID']) }}">
+     <input type="hidden" name="csrf" value="{{ csrf }}">
+     <label class="field">Açıklama
+      <textarea name="aciklama" rows="3" minlength="10" maxlength="600" required>{{ kat['Aciklama'] }}</textarea>
+     </label>
+     <button class="btn btn-small btn-primary" type="submit">Açıklamayı Kaydet</button>
+    </form>
+   </details>
+  </article>
+ {% endfor %}
+ </div>
+</section>
 <div class="two-panels">
 <section class="panel" id="yazarlar"><div class="sectionhead"><div><h2>Yazarlar</h2><p>{{ yazarlar|length }} yazar kayıtlı</p></div></div>
 <details class="subform"><summary>+ Yeni Yazar Ekle</summary><form method="post" action="{{ url_for('yazar_kaydet') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="formgrid"><label class="field">Ad *<input name="ad" required maxlength="100"></label><label class="field">Soyad *<input name="soyad" required maxlength="100"></label><label class="field">Doğum tarihi<input type="date" name="dogum"></label><label class="field">Ölüm tarihi<input type="date" name="olum"></label></div><button class="btn btn-primary">Yazarı Kaydet</button></form></details>

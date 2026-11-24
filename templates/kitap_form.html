@@ -10,9 +10,29 @@
 <label class="field">Fiyat (TL, tam sayı) *<input type="number" name="Fiyat" min="0" step="1" required value="{{ kitap.get('Fiyat') if kitap.get('Fiyat') is not none else '' }}"></label>
 <label class="field">Yazar *<select name="YazarID" required><option value="">Yazar seçin</option>{% for yazar in yazarlar %}<option value="{{ yazar['YazarID'] }}" {% if kitap.get('YazarID')|string == yazar['YazarID']|string %}selected{% endif %}>{{ yazar['YazarAdi'] }} {{ yazar['YazarSoyadi'] }}</option>{% endfor %}</select><small>Yazar yoksa katalogdaki Yazarlar bölümünden ekleyin.</small></label>
 <label class="field">Yayınevi *<select name="YayinEviID" required><option value="">Yayınevi seçin</option>{% for yayin in yayinevleri %}<option value="{{ yayin['YayineviID'] }}" {% if kitap.get('YayinEviID')|string == yayin['YayineviID']|string %}selected{% endif %}>{{ yayin['YayineviAdi'] }}</option>{% endfor %}</select></label>
-<label class="field">Kategori *<select name="Kategori" required>{% for kat in kategoriler %}<option value="{{ kat }}" {% if (kitap.get('Kategori') or 'Belirtilmedi') == kat %}selected{% endif %}>{{ kat }}</option>{% endfor %}</select></label>
+<label class="field">Kategori *
+<select name="Kategori" id="kitap-kategori" required>{% for kat in kategoriler %}<option value="{{ kat['KategoriAdi'] }}" data-aciklama="{{ kat['Aciklama'] }}" {% if (kitap.get('Kategori') or 'Belirtilmedi') == kat['KategoriAdi'] %}selected{% endif %}>{{ kat['KategoriAdi'] }}</option>{% endfor %}</select>
+<small id="kategori-aciklamasi" class="category-hint" aria-live="polite"></small>
+<small>Yeni kategori eklemek için <a href="{{ url_for('anasayfa') }}#kategoriler">Kategori Yönetimi</a> bölümünü kullanın.</small>
+</label>
 <label class="field">Durum *<select name="Durum" required>{% for durum in durumlar %}<option value="{{ durum }}" {% if (kitap.get('Durum') or 'Mevcut') == durum %}selected{% endif %}>{{ durum }}</option>{% endfor %}</select></label>
 <label class="field wide">Kitapta görünen yazar adı (isteğe bağlı)<input name="KitapYazarAdi" maxlength="250" value="{{ kitap.get('KitapYazarAdi') or '' }}" placeholder="Birden fazla yazarlı kitaplar için örn: X &amp; Y"><small>Boş bırakırsanız seçilen yazarın adı kullanılır. Birden çok yazarın göründüğü eski kayıtları korumaya yarar.</small></label>
 <div class="full"><button class="btn btn-primary" type="submit">{{ 'Değişiklikleri Kaydet' if islem=='duzenle' else 'Kitabı Kaydet' }}</button><a class="btn btn-light" href="{{ url_for('anasayfa') }}">İptal</a></div>
 </form></section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+(function () {
+  const alan = document.getElementById("kitap-kategori");
+  const aciklama = document.getElementById("kategori-aciklamasi");
+  if (!alan || !aciklama) return;
+  function yenile() {
+    const secili = alan.options[alan.selectedIndex];
+    aciklama.textContent = secili ? secili.dataset.aciklama || "Bu kategoriye henüz açıklama girilmedi." : "";
+  }
+  alan.addEventListener("change", yenile);
+  yenile();
+})();
+</script>
 {% endblock %}

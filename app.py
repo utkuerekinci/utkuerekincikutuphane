@@ -10,7 +10,9 @@ import re
 import secrets
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
-from veritabani import (KATEGORILER, DURUMLAR, SIRALAMALAR, baglan, katalog,
+from veritabani import (DURUMLAR, SIRALAMALAR, baglan, katalog,
+                        kategorileri_listele, kategori_var, kategori_ekle,
+                        kategori_aciklama_guncelle,
                         kitap, kitap_kaydet, isbn_kullaniliyor, liste, tek,
                         yazarlar, yayinevleri, yazar_ekle, yayinevi_ekle, rastgele_kitap)
 
@@ -77,12 +79,13 @@ def anasayfa():
     kitaplar, filtre_sayisi, istatistik, sayfa, toplam_sayfa = katalog(
         db, q=q, kategori=kategori, durum=durum, sirala=sirala, sayfa=sayfa
     )
-    kategoriler = [r["Kategori"] for r in liste(db,
-        'SELECT DISTINCT "Kategori" FROM "Kitaplar" WHERE "Kategori" IS NOT NULL ORDER BY "Kategori" COLLATE NOCASE')]
+    kategori_kayitlari = kategorileri_listele(db)
+    kategoriler = [r["KategoriAdi"] for r in kategori_kayitlari]
     return render_template(
         "index.html", kitaplar=kitaplar, yazarlar=yazarlar(db), yayinevleri=yayinevleri(db),
         istatistik=istatistik, filtre_sayisi=filtre_sayisi,
-        kategoriler=kategoriler, siralama_secenekleri=SIRALAMALAR,
+        kategoriler=kategoriler, kategori_kayitlari=kategori_kayitlari,
+        siralama_secenekleri=SIRALAMALAR,
         q=q, kategori=kategori, durum=durum, sirala=sirala,
         sayfa=sayfa, toplam_sayfa=toplam_sayfa,
     )
@@ -101,7 +104,7 @@ def bugun_ne_okusam():
     return response
 
 
-def kitap_form_verisi(form):
+def kitap_form_verisi(form, db):
     """Yalnızca izin verilen alanları alır; hatalı değeri formda korur."""
     kitap_adi = form.get("KitapAdi", "").strip()
     isbn = form.get("ISBN", "").strip().replace(" ", "")
@@ -116,8 +119,8 @@ def kitap_form_verisi(form):
         hatalar.append("ISBN yalnızca rakam, X ve tire içerebilir (en fazla 25 karakter).")
     if len(raf) > 60 or len(yazar_adi) > 250:
         hatalar.append("Raf veya yazar görünen ad alanı çok uzun.")
-    if kategori not in KATEGORILER:
-        hatalar.append("Listeden bir kategori seçin.")
+    if not kategori_var(db, kategori):
+        hatalar.append("Listeden kayıtlı bir kategori seçin.")
     if durum not in DURUMLAR:
         hatalar.append("Geçerli bir ödünç durumu seçin.")
     try:
@@ -144,7 +147,7 @@ def form_goster(islem, degerler=None, kitap_id=None):
     db = db_getir()
     return render_template("kitap_form.html", islem=islem, kitap=degerler or {},
                            kitap_id=kitap_id, yazarlar=yazarlar(db), yayinevleri=yayinevleri(db),
-                           kategoriler=KATEGORILER, durumlar=DURUMLAR,
+                           kategoriler=kategorileri_listele(db), durumlar=DURUMLAR,
                            max_yil=date.today().year + 1)
 
 
@@ -152,8 +155,8 @@ def form_goster(islem, degerler=None, kitap_id=None):
 def kitap_ekle():
     if request.method == "GET":
         return form_goster("ekle", {"Durum": "Mevcut", "Kategori": "Belirtilmedi"})
-    veri, hatalar = kitap_form_verisi(request.form)
     db = db_getir()
+    veri, hatalar = kitap_form_verisi(request.form, db)
     if not hatalar and isbn_kullaniliyor(db, veri["ISBN"]):
         hatalar.append("Bu ISBN zaten kayıtlı.")
     if not hatalar:
@@ -177,7 +180,7 @@ def kitap_duzenle(kitap_id):
         abort(404)
     if request.method == "GET":
         return form_goster("duzenle", mevcut, kitap_id)
-    veri, hatalar = kitap_form_verisi(request.form)
+    veri, hatalar = kitap_form_verisi(request.form, db)
     if not hatalar and isbn_kullaniliyor(db, veri["ISBN"], kitap_id):
         hatalar.append("Bu ISBN başka bir kitapta kullanılıyor.")
     if not hatalar:
@@ -222,6 +225,49 @@ def kitap_sil(kitap_id):
     except Exception as ex:
         hata_geri_al(db, ex)
     return redirect(url_for("anasayfa"))
+
+
+@app.post("/kategori/ekle")
+def kategori_kaydet():
+    """Herkes kategori ve açıklamasını ekleyebilir."""
+    ad = request.form.get("ad", "").strip()
+    aciklama = request.form.get("aciklama", "").strip()
+    geri = url_for("anasayfa") + "#kategoriler"
+    if not 2 <= len(ad) <= 80:
+        flash("Kategori adı 2-80 karakter arasında olmalı.", "error")
+        return redirect(geri)
+    if not 10 <= len(aciklama) <= 600:
+        flash("Açıklama 10-600 karakter arasında olmalı.", "error")
+        return redirect(geri)
+    db = db_getir()
+    if ad.casefold() in {r["KategoriAdi"].casefold() for r in kategorileri_listele(db)}:
+        flash("Bu isimde bir kategori zaten bulunuyor.", "error")
+        return redirect(geri)
+    try:
+        kategori_ekle(db, ad, aciklama)
+        flash("Yeni kategori kaydedildi; kitap ekleme ve düzenlemede seçebilirsiniz.", "success")
+    except Exception as ex:
+        hata_geri_al(db, ex)
+    return redirect(geri)
+
+
+@app.post("/kategori/<int:kategori_id>/aciklama")
+def kategori_aciklamasi_kaydet(kategori_id):
+    """Kategorinin açıklamasını kitap ilişkilerine dokunmadan değiştirir."""
+    geri = url_for("anasayfa") + "#kategoriler"
+    aciklama = request.form.get("aciklama", "").strip()
+    if not 10 <= len(aciklama) <= 600:
+        flash("Kategori açıklaması 10-600 karakter arasında olmalı.", "error")
+        return redirect(geri)
+    db = db_getir()
+    if kategori_id not in {r["KategoriID"] for r in kategorileri_listele(db)}:
+        abort(404)
+    try:
+        kategori_aciklama_guncelle(db, kategori_id, aciklama)
+        flash("Kategori açıklaması güncellendi.", "success")
+    except Exception as ex:
+        hata_geri_al(db, ex)
+    return redirect(geri)
 
 
 @app.post("/yazar/ekle")

@@ -10,3 +10,19 @@
 .recommendation-page{max-width:800px;margin:8px auto}.recommendation-page .lead{margin-bottom:21px}.recommend-book{background:#f7faff;border:1px solid #dce8f6;border-radius:12px;padding:25px;margin:15px 0 21px}.recommend-book h2{font-size:clamp(22px,3vw,30px);line-height:1.22;margin-bottom:18px}
 .recommend-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:0}.recommend-detail>div{min-width:0;border-bottom:1px solid #e5ecf5;padding-bottom:9px}.recommend-detail dt{font-size:12px;color:var(--muted);margin-bottom:2px}.recommend-detail dd{font-weight:650;margin:0;overflow-wrap:anywhere}.recommend-buttons{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:680px){.recommend-banner{flex-direction:column;align-items:flex-start}.recommend-banner .btn{width:100%}.recommend-detail{grid-template-columns:1fr}.recommend-book{padding:17px}}
+
+/* v2.4: Herkese açık kategori ekleme ve açıklama kartları */
+.field textarea{width:100%;border:1px solid #cbd6e3;border-radius:8px;padding:12px;background:#fff;color:#23364c;font:inherit;font-weight:400;min-height:95px;resize:vertical}
+.field textarea:focus{outline:2px solid #bdd5f9;border-color:#4682df}
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px}
+.category-card{background:#f9fbfe;border:1px solid #e0e9f4;border-radius:10px;padding:16px;min-width:0}
+.category-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.category-top h3{margin:0;font-size:15px;line-height:1.3}
+.category-count{white-space:nowrap;background:#e6eefb;color:#2352a5;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700}
+.category-description{color:#596a7e;font-size:13px;line-height:1.5;margin:10px 0 12px;overflow-wrap:anywhere}
+.category-edit{font-size:12px;color:#285da4}
+.category-edit summary{cursor:pointer;font-weight:600}
+.category-edit form{padding-top:10px}
+.category-edit button{margin-top:9px}
+.category-hint{line-height:1.5;color:#47617f!important}
+@media(max-width:640px){.category-grid{grid-template-columns:1fr}}

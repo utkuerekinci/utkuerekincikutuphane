@@ -64,6 +64,32 @@ def yayinevleri(db):
                         FROM "YayınEvleri" ORDER BY "YayineviAdi" COLLATE NOCASE''')
 
 
+def kategorileri_listele(db):
+    '''Kategori açıklamaları ve her kategorideki kitap sayıları.'''
+    return liste(db, '''SELECT c."KategoriID", c."KategoriAdi", c."Aciklama",
+            (SELECT COUNT(*) FROM "Kitaplar" k
+             WHERE k."Kategori" = c."KategoriAdi") AS "KitapSayisi"
+        FROM "Kategoriler" c ORDER BY c."KategoriAdi" COLLATE NOCASE''')
+
+
+def kategori_var(db, ad):
+    if not ad:
+        return False
+    return tek(db, 'SELECT "KategoriID" FROM "Kategoriler" WHERE "KategoriAdi" = ? COLLATE NOCASE', (ad,)) is not None
+
+
+def kategori_ekle(db, ad, aciklama):
+    db.execute('INSERT INTO "Kategoriler" ("KategoriAdi", "Aciklama") VALUES (?, ?)',
+               (ad, aciklama))
+    db.commit()
+
+
+def kategori_aciklama_guncelle(db, kategori_id, aciklama):
+    db.execute('UPDATE "Kategoriler" SET "Aciklama"=? WHERE "KategoriID"=?',
+               (aciklama, kategori_id))
+    db.commit()
+
+
 def kitap(db, kitap_id):
     return tek(db, 'SELECT * FROM "Kitaplar" WHERE "KitapID" = ?', (kitap_id,))
 
