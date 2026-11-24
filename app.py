@@ -1,7 +1,7 @@
-"""Utku Erekinci Kütüphanesi — herkese açık Flask / Turso CRUD katalog.
+"""Utku Erekinci Kütüphanesi — Flask / Turso katalog.
 
-Tüm ziyaretçiler kitap ekleyebilir, düzenleyebilir, silebilir ve durumunu değiştirebilir;
-yazar ve yayınevi ekleyebilir. Yönetici hesabı / giriş gerekmiyor.
+Kitap kayıt işlemleri herkese açıktır; yazar, yayınevi ve kategoriler
+sadece görüntülenir. URL'ye doğrudan POST gönderilse bile bu listeler değişmez.
 FLASK_SECRET_KEY formların CSRF doğrulaması için Vercel'de sabit olmalıdır.
 """
 from datetime import date
@@ -11,10 +11,9 @@ import secrets
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from veritabani import (DURUMLAR, SIRALAMALAR, baglan, katalog,
-                        kategorileri_listele, kategori_var, kategori_ekle,
-                        kategori_aciklama_guncelle,
-                        kitap, kitap_kaydet, isbn_kullaniliyor, liste, tek,
-                        yazarlar, yayinevleri, yazar_ekle, yayinevi_ekle, rastgele_kitap)
+                        kategorileri_listele, kategori_var,
+                        kitap, kitap_kaydet, isbn_kullaniliyor,
+                        yazarlar, yayinevleri, rastgele_kitap)
 
 app = Flask(__name__)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
@@ -227,111 +226,26 @@ def kitap_sil(kitap_id):
     return redirect(url_for("anasayfa"))
 
 
+# Ekleme formlarının HTML'den kaldırılması yeterli değildir.
+# Doğrudan HTTP POST istekleri de veritabanına yazmamalıdır.
 @app.post("/kategori/ekle")
 def kategori_kaydet():
-    """Herkes kategori ve açıklamasını ekleyebilir."""
-    ad = request.form.get("ad", "").strip()
-    aciklama = request.form.get("aciklama", "").strip()
-    geri = url_for("anasayfa") + "#kategoriler"
-    if not 2 <= len(ad) <= 80:
-        flash("Kategori adı 2-80 karakter arasında olmalı.", "error")
-        return redirect(geri)
-    if not 10 <= len(aciklama) <= 600:
-        flash("Açıklama 10-600 karakter arasında olmalı.", "error")
-        return redirect(geri)
-    db = db_getir()
-    if ad.casefold() in {r["KategoriAdi"].casefold() for r in kategorileri_listele(db)}:
-        flash("Bu isimde bir kategori zaten bulunuyor.", "error")
-        return redirect(geri)
-    try:
-        kategori_ekle(db, ad, aciklama)
-        flash("Yeni kategori kaydedildi; kitap ekleme ve düzenlemede seçebilirsiniz.", "success")
-    except Exception as ex:
-        hata_geri_al(db, ex)
-    return redirect(geri)
+    abort(403, description="Yeni kategori ekleme kapalıdır.")
 
 
 @app.post("/kategori/<int:kategori_id>/aciklama")
 def kategori_aciklamasi_kaydet(kategori_id):
-    """Kategorinin açıklamasını kitap ilişkilerine dokunmadan değiştirir."""
-    geri = url_for("anasayfa") + "#kategoriler"
-    aciklama = request.form.get("aciklama", "").strip()
-    if not 10 <= len(aciklama) <= 600:
-        flash("Kategori açıklaması 10-600 karakter arasında olmalı.", "error")
-        return redirect(geri)
-    db = db_getir()
-    if kategori_id not in {r["KategoriID"] for r in kategorileri_listele(db)}:
-        abort(404)
-    try:
-        kategori_aciklama_guncelle(db, kategori_id, aciklama)
-        flash("Kategori açıklaması güncellendi.", "success")
-    except Exception as ex:
-        hata_geri_al(db, ex)
-    return redirect(geri)
+    abort(403, description="Kategori açıklamaları yalnızca görüntülenebilir.")
 
 
 @app.post("/yazar/ekle")
 def yazar_kaydet():
-    ad = request.form.get("ad", "").strip()
-    soyad = request.form.get("soyad", "").strip()
-    dogum = request.form.get("dogum", "").strip()
-    olum = request.form.get("olum", "").strip()
-    if not ad or not soyad or len(ad) > 100 or len(soyad) > 100:
-        flash("Yazar adı ve soyadı zorunlu; en fazla 100 karakter.", "error")
-        return redirect(url_for("anasayfa") + "#yazarlar")
-    from datetime import date as dt
-    try:
-        d = dt.fromisoformat(dogum) if dogum else None
-        o = dt.fromisoformat(olum) if olum else None
-        if d and o and o < d:
-            raise ValueError()
-    except ValueError:
-        flash("Tarihleri kontrol edin; ölüm tarihi doğumdan önce olamaz.", "error")
-        return redirect(url_for("anasayfa") + "#yazarlar")
-    db = db_getir()
-    ayni = tek(db, '''SELECT COUNT(*) AS n FROM "Yazarlar" WHERE LOWER("YazarAdi")=LOWER(?)
-                      AND LOWER("YazarSoyadi")=LOWER(?)''', (ad, soyad))
-    if ayni["n"]:
-        flash("Bu isim ve soyadla bir yazar zaten var.", "error")
-        return redirect(url_for("anasayfa") + "#yazarlar")
-    try:
-        yazar_ekle(db, {"YazarAdi": ad, "YazarSoyadi": soyad, "YazarDT": dogum or None, "YazarOT": olum or None})
-        flash("Yeni yazar kaydedildi; kitap eklerken listeden seçebilirsiniz.", "success")
-    except Exception as ex:
-        hata_geri_al(db, ex)
-    return redirect(url_for("anasayfa") + "#yazarlar")
+    abort(403, description="Yeni yazar ekleme kapalıdır.")
 
 
 @app.post("/yayinevi/ekle")
 def yayinevi_kaydet():
-    ad = request.form.get("ad", "").strip()
-    sehir = request.form.get("sehir", "").strip()
-    url = request.form.get("url", "").strip()
-    yil_txt = request.form.get("yil", "").strip()
-    if not ad or len(ad) > 180 or len(sehir) > 100 or len(url) > 250:
-        flash("Yayınevi adını ve alanların uzunluğunu kontrol edin.", "error")
-        return redirect(url_for("anasayfa") + "#yayinevleri")
-    if url and not (url.startswith("https://") or url.startswith("http://")):
-        flash("Yayınevi sitesi http:// veya https:// ile başlamalı.", "error")
-        return redirect(url_for("anasayfa") + "#yayinevleri")
-    try:
-        yil = int(yil_txt) if yil_txt else None
-        if yil is not None and not 1400 <= yil <= date.today().year:
-            raise ValueError()
-    except ValueError:
-        flash("Kuruluş yılını kontrol edin.", "error")
-        return redirect(url_for("anasayfa") + "#yayinevleri")
-    db = db_getir()
-    if tek(db, 'SELECT COUNT(*) AS n FROM "YayınEvleri" WHERE LOWER("YayineviAdi")=LOWER(?)', (ad,))["n"]:
-        flash("Bu yayınevi zaten kayıtlı.", "error")
-        return redirect(url_for("anasayfa") + "#yayinevleri")
-    try:
-        yayinevi_ekle(db, {"YayineviAdi": ad, "YayineviKY": yil,
-                             "YayineviURL": url or None, "YayineviSehir": sehir or None})
-        flash("Yeni yayınevi kaydedildi; kitap eklerken listeden seçebilirsiniz.", "success")
-    except Exception as ex:
-        hata_geri_al(db, ex)
-    return redirect(url_for("anasayfa") + "#yayinevleri")
+    abort(403, description="Yeni yayınevi ekleme kapalıdır.")
 
 
 if __name__ == "__main__":
