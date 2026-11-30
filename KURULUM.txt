@@ -1,0 +1,19 @@
+UTKU EREKİNCİ KÜTÜPHANESİ — DURUM ETİKETİ DÜZELTMESİ (v3.4)
+
+Bu paket SADECE 3 değişen dosyayı içerir.
+
+GitHub deposunda:
+- app.py dosyasını ana dizine yükleyip mevcut dosyanın üzerine yazın.
+- templates/index.html dosyasını templates klasöründe güncelleyin.
+- static/style.css dosyasını static klasöründe güncelleyin.
+
+DOSYALARI YANLIŞ KLASÖRE veya (2) ekli yeni kopya şeklinde yüklemeyin.
+Mevcut diğer dosyalara, veritabanına, Turso token bilgilerine dokunmayın.
+GitHub'da Commit changes yapın, Vercel otomatik yayımlar.
+
+Değişiklikler:
+- Ana sayfa durum etiketleri salt okunur span olarak gösterilir.
+- Mevcut / Ödünçte / Belirtilmedi bilgileri tıklanınca değişmez.
+- Durum değiştiren eski POST uç noktası kaldırıldı.
+- Sadece Kitabı Düzenle > Durum > Kaydet akışı durumu günceller.
+- Veritabanı göçü ve Turso işlemi gerekmez.

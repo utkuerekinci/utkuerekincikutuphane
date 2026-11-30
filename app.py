@@ -198,22 +198,6 @@ def kitap_duzenle(kitap_id):
     return form_goster("duzenle", request.form, kitap_id)
 
 
-@app.post("/kitap/<int:kitap_id>/durum")
-def durum_degistir(kitap_id):
-    db = db_getir()
-    mevcut = kitap(db, kitap_id)
-    if not mevcut:
-        abort(404)
-    yeni = "Ödünçte" if mevcut["Durum"] == "Mevcut" else "Mevcut"
-    try:
-        db.execute('UPDATE "Kitaplar" SET "Durum"=? WHERE "KitapID"=?', (yeni, kitap_id))
-        db.commit()
-        flash(f"Kitap durumu: {yeni}.", "success")
-    except Exception as ex:
-        hata_geri_al(db, ex)
-    return redirect(url_for("anasayfa"))
-
-
 @app.post("/kitap/<int:kitap_id>/sil")
 def kitap_sil(kitap_id):
     db = db_getir()

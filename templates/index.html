@@ -39,7 +39,7 @@
   <div class="stat"><span class="stat-index">03 / OKUNUYOR</span><strong>{{ istatistik['odunc'] or 0 }}</strong><span class="stat-label">Ödünçteki kitap</span></div>
   <div class="stat"><span class="stat-index">04 / SONUÇLAR</span><strong>{{ filtre_sayisi }}</strong><span class="stat-label">Listelenen kayıt</span></div>
 </section>
-{% if istatistik['belirsiz'] %}<p class="info-line">{{ istatistik['belirsiz'] }} kitabın ödünç durumu henüz belirtilmemiş. Katalogdaki durum etiketine dokunarak değiştirebilirsin.</p>{% endif %}
+{% if istatistik['belirsiz'] %}<p class="info-line">{{ istatistik['belirsiz'] }} kitabın ödünç durumu henüz belirtilmemiş. Durumu değiştirmek için kitabın Düzenle bölümünü kullanabilirsin.</p>{% endif %}
 
 <section class="catalog-area" id="katalog">
   <div class="section-intro">
@@ -68,7 +68,7 @@
           <h4>{{ kitap['KitapAdi'] }}</h4>
           <p class="book-byline">{{ kitap['GorunenYazar'] or 'Yazar belirtilmedi' }}</p>
           <div class="book-meta"><span>{{ kitap['GorunenYayinevi'] or 'Yayınevi belirtilmedi' }}</span><span>{{ kitap['KitapBasimYili'] or 'Yıl belirtilmedi' }}</span></div>
-          <form class="status-form" method="post" action="{{ url_for('durum_degistir', kitap_id=kitap['KitapID']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="status-tag {% if kitap['Durum']=='Ödünçte' %}borrowed{% elif kitap['Durum']=='Mevcut' %}available{% else %}neutral{% endif %}" type="submit" title="Kitabın durumunu değiştirmek için tıkla"><span class="status-dot" aria-hidden="true"></span>{{ kitap['Durum'] or 'Belirtilmedi' }} <span aria-hidden="true">↻</span></button></form>
+          <span class="status-tag static {% if kitap['Durum']=='Ödünçte' %}borrowed{% elif kitap['Durum']=='Mevcut' %}available{% else %}neutral{% endif %}" aria-label="Kitap durumu: {{ kitap['Durum'] or 'Belirtilmedi' }}"><span class="status-dot" aria-hidden="true"></span>{{ kitap['Durum'] or 'Belirtilmedi' }}</span>
         </div>
       </div>
       <div class="book-card-details"><span><small>RAF KODU</small><strong>{{ kitap['RafKodu'] or '—' }}</strong></span><span><small>FİYAT</small><strong>{% if kitap['Fiyat'] is not none %}{{ kitap['Fiyat'] }} TL{% else %}Belirtilmedi{% endif %}</strong></span>{% if kitap['ISBN'] %}<span class="detail-isbn"><small>ISBN</small><strong>{{ kitap['ISBN'] }}</strong></span>{% endif %}</div>
