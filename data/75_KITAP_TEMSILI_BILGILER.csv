@@ -1,0 +1,76 @@
+﻿KitapID,KitapAdi,KitapYazarAdi,KitapYayinevi,KitapBasimYili,Fiyat,ISBN,RafKodu,Durum
+17,Emma,Jane Austen,Yapı Kredi Yayınları,2023,360,0000000000017,DED-017,Mevcut
+18,Mansfield Park,Jane Austen,Everest Yayınları,2025,180,0000000000018,DED-018,Mevcut
+19,Persuasion,Jane Austen,İletişim Yayınları,2014,600,0000000000019,DED-019,Mevcut
+21,Sense and Sensibility,Jane Austen,Can Yayınları,2005,190,0000000000021,DED-021,Ödünçte
+22,Lorna Doone,R. D. Blackmore,Yapı Kredi Yayınları,2001,310,0000000000022,DED-022,Ödünçte
+23,The Tenant of Wildfell Hall,Anne Brontë,Everest Yayınları,2024,330,0000000000023,DED-023,Mevcut
+25,The Professor,Charlotte Brontë,İş Bankası Kültür Yayınları,2002,240,0000000000025,DED-025,Mevcut
+26,Shirley,Charlotte Brontë,Can Yayınları,2004,570,0000000000026,DED-026,Mevcut
+27,Villette,Charlotte Brontë,Yapı Kredi Yayınları,2025,410,0000000000027,DED-027,Mevcut
+29,The Pilgrim's Progress,John Bunyan,İletişim Yayınları,2017,420,0000000000029,DED-029,Ödünçte
+30,Little Lord Fauntleroy,Frances Hodgson Burnett,İş Bankası Kültür Yayınları,2005,340,0000000000030,DED-030,Mevcut
+31,The Secret Garden,Frances Hodgson Burnett,Can Yayınları,2008,510,0000000000031,DED-031,Mevcut
+33,Through the Looking-Glass,Lewis Carroll,Everest Yayınları,2007,540,0000000000033,DED-033,Mevcut
+34,The Moonstone,Wilkie Collins,İletişim Yayınları,2006,500,0000000000034,DED-034,Mevcut
+35,The Woman in White,Wilkie Collins,İş Bankası Kültür Yayınları,2008,360,0000000000035,DED-035,Ödünçte
+36,The Adventures of Pinocchio,Carlo Collodi,Can Yayınları,2011,250,0000000000036,DED-036,Ödünçte
+37,Lord Jim,Joseph Conrad,Yapı Kredi Yayınları,2020,410,0000000000037,DED-037,Mevcut
+38,What Katy Did,Susan Coolidge,Everest Yayınları,2011,330,0000000000038,DED-038,Mevcut
+39,The Last of the Mohicans,James Fenimore Cooper,İletişim Yayınları,2022,640,0000000000039,DED-039,Mevcut
+40,Robinson Crusoe,Daniel Defoe,İş Bankası Kültür Yayınları,2014,440,0000000000040,DED-040,Mevcut
+41,Barnaby Rudge,Charles Dickens,Can Yayınları,2025,390,0000000000041,DED-041,Mevcut
+42,Bleak House,Charles Dickens,Yapı Kredi Yayınları,2014,480,0000000000042,DED-042,Ödünçte
+43,A Christmas Carol,Charles Dickens,Everest Yayınları,2003,540,0000000000043,DED-043,Ödünçte
+45,Dombey and Son,Charles Dickens,İş Bankası Kültür Yayınları,2007,300,0000000000045,DED-045,Mevcut
+46,Great Expectations,Charles Dickens,Can Yayınları,2020,160,0000000000046,DED-046,Mevcut
+47,Hard Times,Charles Dickens,Yapı Kredi Yayınları,2010,430,0000000000047,DED-047,Mevcut
+48,Martin Chuzzlewit,Charles Dickens,Everest Yayınları,2025,560,0000000000048,DED-048,Mevcut
+49,Nicholas Nickleby,Charles Dickens,İletişim Yayınları,2005,460,0000000000049,DED-049,Ödünçte
+50,The Old Curiosity Shop,Charles Dickens,İş Bankası Kültür Yayınları,2019,460,0000000000050,DED-050,Ödünçte
+51,Oliver Twist,Charles Dickens,Can Yayınları,2013,320,0000000000051,DED-051,Mevcut
+52,The Pickwick Papers,Charles Dickens,Yapı Kredi Yayınları,2002,90,0000000000052,DED-052,Mevcut
+53,A Tale of Two Cities,Charles Dickens,Everest Yayınları,2004,420,0000000000053,DED-053,Mevcut
+55,The Case-Book of Sherlock Holmes,Arthur Conan Doyle,İş Bankası Kültür Yayınları,2001,620,0000000000055,DED-055,Mevcut
+56,The Count of Monte Cristo,Alexandre Dumas,Can Yayınları,2012,530,0000000000056,DED-056,Ödünçte
+57,The Three Musketeers,Alexandre Dumas,Yapı Kredi Yayınları,2017,560,0000000000057,DED-057,Ödünçte
+58,Adam Bede,George Eliot,Everest Yayınları,2005,300,0000000000058,DED-058,Mevcut
+59,Middlemarch,George Eliot,İletişim Yayınları,2004,610,0000000000059,DED-059,Mevcut
+60,The Mill on the Floss,George Eliot,İş Bankası Kültür Yayınları,2005,390,0000000000060,DED-060,Mevcut
+61,King Solomon's Mines,H. Rider Haggard,Can Yayınları,2019,510,0000000000061,DED-061,Mevcut
+62,Far from the Madding Crowd,Thomas Hardy,Yapı Kredi Yayınları,2009,230,0000000000062,DED-062,Mevcut
+63,The Mayor of Casterbridge,Thomas Hardy,Everest Yayınları,2004,620,0000000000063,DED-063,Ödünçte
+64,Tess of the d'Urbervilles,Thomas Hardy,İletişim Yayınları,2013,380,0000000000064,DED-064,Ödünçte
+65,Under the Greenwood Tree,Thomas Hardy,İş Bankası Kültür Yayınları,2009,420,0000000000065,DED-065,Mevcut
+66,The Scarlet Letter,Nathaniel Hawthorne,Can Yayınları,2008,110,0000000000066,DED-066,Mevcut
+67,The Hunchback of Notre-Dame,Victor Hugo,Yapı Kredi Yayınları,2016,380,0000000000067,DED-067,Mevcut
+69,"The Sketch Book of Geoffrey Crayon, Gent.",Washington Irving,İletişim Yayınları,2005,620,0000000000069,DED-069,Mevcut
+70,Westward Ho!,Charles Kingsley,İş Bankası Kültür Yayınları,2023,320,0000000000070,DED-070,Ödünçte
+71,Sons and Lovers,D. H. Lawrence,Can Yayınları,2015,580,0000000000071,DED-071,Ödünçte
+72,The Phantom of the Opera,Gaston Leroux,Yapı Kredi Yayınları,2022,490,0000000000072,DED-072,Mevcut
+73,The Call of the Wild,Jack London,Everest Yayınları,2000,320,0000000000073,DED-073,Mevcut
+74,White Fang,Jack London,İletişim Yayınları,2007,400,0000000000074,DED-074,Mevcut
+75,Moby-Dick,Herman Melville,İş Bankası Kültür Yayınları,2013,640,0000000000075,DED-075,Mevcut
+76,Tales of Mystery & Imagination,Edgar Allan Poe,Can Yayınları,2009,520,0000000000076,DED-076,Mevcut
+77,Ivanhoe,Walter Scott,Yapı Kredi Yayınları,2009,430,0000000000077,DED-077,Ödünçte
+78,Rob Roy,Walter Scott,Everest Yayınları,2013,330,0000000000078,DED-078,Ödünçte
+79,Waverley,Walter Scott,İletişim Yayınları,2019,340,0000000000079,DED-079,Mevcut
+80,Black Beauty,Anna Sewell,İş Bankası Kültür Yayınları,2007,230,0000000000080,DED-080,Mevcut
+81,All's Well That Ends Well,William Shakespeare,Can Yayınları,2003,150,0000000000081,DED-081,Mevcut
+82,Antony and Cleopatra,William Shakespeare,Yapı Kredi Yayınları,2023,280,0000000000082,DED-082,Mevcut
+83,As You Like It,William Shakespeare,Everest Yayınları,2025,620,0000000000083,DED-083,Mevcut
+84,The Comedy of Errors,William Shakespeare,İletişim Yayınları,2007,560,0000000000084,DED-084,Ödünçte
+86,Henry V,William Shakespeare,Can Yayınları,2016,420,0000000000086,DED-086,Mevcut
+87,Julius Caesar,William Shakespeare,Yapı Kredi Yayınları,2015,450,0000000000087,DED-087,Mevcut
+88,King Lear,William Shakespeare,Everest Yayınları,2008,510,0000000000088,DED-088,Mevcut
+89,Love's Labour's Lost,William Shakespeare,İletişim Yayınları,2016,530,0000000000089,DED-089,Mevcut
+90,Macbeth,William Shakespeare,İş Bankası Kültür Yayınları,2006,630,0000000000090,DED-090,Mevcut
+91,The Merchant of Venice,William Shakespeare,Can Yayınları,2002,150,0000000000091,DED-091,Ödünçte
+92,A Midsummer Night's Dream,William Shakespeare,Yapı Kredi Yayınları,2008,510,0000000000092,DED-092,Ödünçte
+93,Much Ado About Nothing,William Shakespeare,Everest Yayınları,2020,500,0000000000093,DED-093,Mevcut
+94,Othello,William Shakespeare,İletişim Yayınları,2017,230,0000000000094,DED-094,Mevcut
+95,Richard III,William Shakespeare,İş Bankası Kültür Yayınları,2024,520,0000000000095,DED-095,Mevcut
+97,The Taming of the Shrew,William Shakespeare,Yapı Kredi Yayınları,2009,360,0000000000097,DED-097,Mevcut
+98,The Tempest,William Shakespeare,Everest Yayınları,2014,510,0000000000098,DED-098,Ödünçte
+99,Timon of Athens,William Shakespeare,İletişim Yayınları,2015,380,0000000000099,DED-099,Ödünçte
+100,Titus Andronicus,William Shakespeare,İş Bankası Kültür Yayınları,2005,180,0000000000100,DED-100,Mevcut

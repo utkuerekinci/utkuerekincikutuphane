@@ -55,22 +55,23 @@
       <div class="search-actions"><button class="btn btn-primary" type="submit">Sonuçları Göster <span aria-hidden="true">↗</span></button><a class="btn btn-light" href="{{ url_for('anasayfa') }}#katalog">Temizle</a></div>
     </form>
   </div>
+  <p class="info-line">Bu koleksiyon ders amaçlı örnek katalogdur. Bazı klasik eserlerde baskı yılı ve yayınevi doğrulanmadığı için boş bırakılmıştır; rafta bulunduğu iddia edilmez.</p>
   <div class="catalog-toolbar"><div><h3>Kitap Rafı</h3><p>{{ filtre_sayisi }} kitap bulundu · Sayfa {{ sayfa }} / {{ toplam_sayfa }}</p></div><span class="catalog-view-note">KAPAK GÖRÜNÜMÜ <span aria-hidden="true">▦</span></span></div>
   {% if kitaplar %}
   <div class="book-grid">
     {% for kitap in kitaplar %}
     <article class="book-card">
       <div class="book-card-main">
-        <div class="book-cover cover-style-{{ loop.index0 % 5 }}" aria-hidden="true"><span class="cover-number">UE / {{ '%03d'|format(kitap['KitapID']) }}</span><span class="cover-center"><i class="cover-decoration">✳</i><strong>{{ kitap['KitapAdi'] }}</strong><small>{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</small></span><span class="cover-foot">UTKU EREKİNCİ KÜTÜPHANESİ</span></div>
+        <div class="book-cover cover-style-{{ loop.index0 % 5 }}" aria-hidden="true"><span class="cover-number">UE / {{ '%03d'|format(kitap['KitapID']) }}</span><span class="cover-center"><i class="cover-decoration">✳</i><strong>{{ kitap['KitapAdi'] }}</strong><small>{{ kitap['GorunenYazar'] or 'Yazar belirtilmedi' }}</small></span><span class="cover-foot">UTKU EREKİNCİ KÜTÜPHANESİ</span></div>
         <div class="book-card-text">
           <span class="category-label">{{ kitap['Kategori'] or 'Belirtilmedi' }}</span>
           <h4>{{ kitap['KitapAdi'] }}</h4>
-          <p class="book-byline">{{ kitap['KitapYazarAdi'] or 'Yazar belirtilmedi' }}</p>
-          <div class="book-meta"><span>{{ kitap['KitapYayinevi'] or 'Yayınevi belirtilmedi' }}</span><span>{{ kitap['KitapBasimYili'] or 'Yıl belirtilmedi' }}</span></div>
+          <p class="book-byline">{{ kitap['GorunenYazar'] or 'Yazar belirtilmedi' }}</p>
+          <div class="book-meta"><span>{{ kitap['GorunenYayinevi'] or 'Yayınevi belirtilmedi' }}</span><span>{{ kitap['KitapBasimYili'] or 'Yıl belirtilmedi' }}</span></div>
           <form class="status-form" method="post" action="{{ url_for('durum_degistir', kitap_id=kitap['KitapID']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="status-tag {% if kitap['Durum']=='Ödünçte' %}borrowed{% elif kitap['Durum']=='Mevcut' %}available{% else %}neutral{% endif %}" type="submit" title="Kitabın durumunu değiştirmek için tıkla"><span class="status-dot" aria-hidden="true"></span>{{ kitap['Durum'] or 'Belirtilmedi' }} <span aria-hidden="true">↻</span></button></form>
         </div>
       </div>
-      <div class="book-card-details"><span><small>RAF KODU</small><strong>{{ kitap['RafKodu'] or '—' }}</strong></span><span><small>FİYAT</small><strong>{{ kitap['Fiyat'] if kitap['Fiyat'] is not none else '—' }} TL</strong></span>{% if kitap['ISBN'] %}<span class="detail-isbn"><small>ISBN</small><strong>{{ kitap['ISBN'] }}</strong></span>{% endif %}</div>
+      <div class="book-card-details"><span><small>RAF KODU</small><strong>{{ kitap['RafKodu'] or '—' }}</strong></span><span><small>FİYAT</small><strong>{% if kitap['Fiyat'] is not none %}{{ kitap['Fiyat'] }} TL{% else %}Belirtilmedi{% endif %}</strong></span>{% if kitap['ISBN'] %}<span class="detail-isbn"><small>ISBN</small><strong>{{ kitap['ISBN'] }}</strong></span>{% endif %}</div>
       <div class="book-card-actions"><a class="btn btn-small btn-outline" href="{{ url_for('kitap_duzenle', kitap_id=kitap['KitapID']) }}">Düzenle <span aria-hidden="true">↗</span></a><form class="inline-form" method="post" action="{{ url_for('kitap_sil', kitap_id=kitap['KitapID']) }}" onsubmit="return confirm('Bu kitap veritabanından kalıcı olarak silinecek. Devam edilsin mi?');"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-small btn-danger" type="submit">Sil</button></form></div>
     </article>
     {% endfor %}

@@ -123,17 +123,20 @@ def kitap_form_verisi(form, db):
     if durum not in DURUMLAR:
         hatalar.append("Geçerli bir ödünç durumu seçin.")
     try:
-        yil = int(form.get("KitapBasimYili", ""))
-        fiyat = int(form.get("Fiyat", ""))
+        yil_yazisi = form.get("KitapBasimYili", "").strip()
+        yil = int(yil_yazisi) if yil_yazisi else None
+        fiyat_metin = form.get("Fiyat", "").strip()
+        fiyat = int(fiyat_metin) if fiyat_metin else None
         yazar_id = int(form.get("YazarID", ""))
-        yayinevi_id = int(form.get("YayinEviID", ""))
-        if not 1400 <= yil <= date.today().year + 1:
+        yayinevi_yazisi = form.get("YayinEviID", "").strip()
+        yayinevi_id = int(yayinevi_yazisi) if yayinevi_yazisi else None
+        if yil is not None and not 1400 <= yil <= date.today().year + 1:
             hatalar.append("Basım yılı 1400 ile gelecek yıl arasında olmalıdır.")
-        if not 0 <= fiyat <= 100000000:
+        if fiyat is not None and not 0 <= fiyat <= 100000000:
             hatalar.append("Fiyat 0 ile 100 milyon TL arasında olmalıdır.")
-        if yazar_id <= 0 or yayinevi_id <= 0:
-            hatalar.append("Geçerli bir yazar ve yayınevi seçin.")
-    except ValueError:
+        if yazar_id <= 0 or (yayinevi_id is not None and yayinevi_id <= 0):
+            hatalar.append("Geçerli bir yazar/yayınevi seçin.")
+    except (TypeError, ValueError):
         yil = fiyat = yazar_id = yayinevi_id = None
         hatalar.append("Yıl, fiyat, yazar ve yayınevi alanlarını kontrol edin.")
     return dict(KitapAdi=kitap_adi, ISBN=isbn or None, RafKodu=raf or None,

@@ -3,7 +3,9 @@ from pathlib import Path
 import os
 import sqlite3
 
-YEREL_DB = Path(__file__).resolve().parent / "utkuerekincikutuphane.db"
+KOK = Path(__file__).resolve().parent
+GITHUB_ORNEK_DB = KOK / "data" / "kutuphane_github_ornek.db"
+YEREL_DB = GITHUB_ORNEK_DB if GITHUB_ORNEK_DB.is_file() else KOK / "utkuerekincikutuphane.db"
 KATEGORILER = [
     "Veri Tabanı ve Yazılım", "Bilgi ve Belge Yönetimi", "Türk Edebiyatı",
     "Dünya Edebiyatı", "Tarih", "Felsefe ve Sosyoloji",
@@ -95,58 +97,71 @@ def kitap(db, kitap_id):
 
 
 def katalog(db, q="", kategori="", durum="", sirala="yeni", sayfa=1):
-    """İstatistik, filtre, sayfalama ve SQL injection'a karşı güvenli sıralama."""
-    koşullar, p = [], []
+    """İlişkisel veriler JOIN ile okunur; arama ve sayfalama parametrelidir."""
+    from_sql = '''FROM "Kitaplar" k
+      LEFT JOIN "Yazarlar" y ON y."YazarID" = k."YazarID"
+      LEFT JOIN "YayınEvleri" p ON p."YayineviID" = k."YayinEviID"
+      LEFT JOIN "Kategoriler" c ON c."KategoriAdi" = k."Kategori"'''
+    kosullar, param = [], []
     q = q.strip()[:100]
     if q:
-        koşullar.append('''(k."KitapAdi" LIKE ? OR k."KitapYazarAdi" LIKE ? OR
-          k."KitapYayinevi" LIKE ? OR COALESCE(k."ISBN", '') LIKE ? OR
-          COALESCE(k."RafKodu", '') LIKE ?)''')
-        p.extend([f"%{q}%"] * 5)
+        kosullar.append('''(k."KitapAdi" LIKE ? OR
+          COALESCE(TRIM(y."YazarAdi" || ' ' || y."YazarSoyadi"), k."KitapYazarAdi", '') LIKE ? OR
+          COALESCE(p."YayineviAdi", k."KitapYayinevi", '') LIKE ? OR
+          COALESCE(k."ISBN", '') LIKE ? OR COALESCE(k."RafKodu", '') LIKE ?)''')
+        param.extend([f"%{q}%"] * 5)
     if kategori:
-        koşullar.append('k."Kategori" = ?')
-        p.append(kategori)
+        kosullar.append('k."Kategori" = ?')
+        param.append(kategori)
     if durum in DURUMLAR:
-        koşullar.append('k."Durum" = ?')
-        p.append(durum)
-    where = "WHERE " + " AND ".join(koşullar) if koşullar else ""
-    toplam = tek(db, 'SELECT COUNT(*) AS sayi FROM "Kitaplar" k ' + where, p)["sayi"]
+        kosullar.append('k."Durum" = ?')
+        param.append(durum)
+    where = "WHERE " + " AND ".join(kosullar) if kosullar else ""
+    toplam = tek(db, 'SELECT COUNT(*) AS sayi ' + from_sql + ' ' + where, param)['sayi']
     istatistik = tek(db, '''SELECT COUNT(*) AS toplam,
-          SUM(CASE WHEN "Durum"='Mevcut' THEN 1 ELSE 0 END) AS mevcut,
-          SUM(CASE WHEN "Durum"='Ödünçte' THEN 1 ELSE 0 END) AS odunc,
-          SUM(CASE WHEN "Durum"='Belirtilmedi' THEN 1 ELSE 0 END) AS belirsiz,
-          COUNT(DISTINCT "Kategori") AS kategori_sayisi
-          FROM "Kitaplar"''')
+      SUM(CASE WHEN "Durum"='Mevcut' THEN 1 ELSE 0 END) AS mevcut,
+      SUM(CASE WHEN "Durum"='Ödünçte' THEN 1 ELSE 0 END) AS odunc,
+      SUM(CASE WHEN "Durum"='Belirtilmedi' THEN 1 ELSE 0 END) AS belirsiz,
+      COUNT(DISTINCT "Kategori") AS kategori_sayisi FROM "Kitaplar"''')
     toplam_sayfa = max(1, (toplam + SAYFA_BASINA - 1) // SAYFA_BASINA)
     sayfa = min(max(1, sayfa), toplam_sayfa)
-    order = SIRALAMALAR.get(sirala, SIRALAMALAR["yeni"])[1]
-    rows = liste(db, f'''SELECT k.* FROM "Kitaplar" k {where}
-        ORDER BY {order} LIMIT ? OFFSET ?''', p + [SAYFA_BASINA, (sayfa - 1) * SAYFA_BASINA])
+    order = SIRALAMALAR.get(sirala, SIRALAMALAR['yeni'])[1]
+    kolonlar = '''k.*, CASE WHEN k."KitapYazarAdi" LIKE '%&%' THEN k."KitapYazarAdi"
+      ELSE COALESCE(TRIM(y."YazarAdi" || ' ' || y."YazarSoyadi"), k."KitapYazarAdi")
+      END AS "GorunenYazar",
+      COALESCE(p."YayineviAdi", k."KitapYayinevi") AS "GorunenYayinevi",
+      c."Aciklama" AS "KategoriAciklamasi"'''
+    rows = liste(db, f'SELECT {kolonlar} {from_sql} {where} ORDER BY {order} LIMIT ? OFFSET ?',
+                 param + [SAYFA_BASINA, (sayfa - 1) * SAYFA_BASINA])
     return rows, toplam, istatistik, sayfa, toplam_sayfa
 
 
 
-def rastgele_kitap(db, haric_id=None):
-    """Rastgele bir kitap döndürür; raftaki kitaplara öncelik verir.
 
-    Önce Mevcut, yoksa Belirtilmedi, son çare Ödünçte kitapları dener.
-    Yeni öneri istenirse önceki kitap mümkün olduğunca tekrarlanmaz.
-    SQL yalnızca SELECT yapar; Turso/SQLite verilerini değiştirmez.
-    """
-    # Önce "önceki kitap hariç" bütün durumları dene; başka kitap varsa
-    # peş peşe aynı kitabı gösterme. Rafta mevcut olana öncelik ver.
+def rastgele_kitap(db, haric_id=None):
+    """Raftaki kitap öncelikli, önceki seçimi mümkünse tekrarlamaz."""
     for onceki_haric in ((True, False) if haric_id is not None else (False,)):
-        for durum in ("Mevcut", "Belirtilmedi", "Ödünçte"):
-            sql = "SELECT * FROM \"Kitaplar\" WHERE COALESCE(\"Durum\", 'Belirtilmedi') = ?"
-            params = [durum]
+        for durum in DURUMLAR:
+            sql = '''SELECT k.*,
+               CASE WHEN k."KitapYazarAdi" LIKE '%&%' THEN k."KitapYazarAdi"
+               ELSE COALESCE(TRIM(y."YazarAdi" || ' ' || y."YazarSoyadi"), k."KitapYazarAdi")
+               END AS "GorunenYazar",
+               COALESCE(p."YayineviAdi", k."KitapYayinevi") AS "GorunenYayinevi"
+               FROM "Kitaplar" k
+               LEFT JOIN "Yazarlar" y ON y."YazarID" = k."YazarID"
+               LEFT JOIN "YayınEvleri" p ON p."YayineviID" = k."YayinEviID"
+               WHERE COALESCE(k."Durum", 'Belirtilmedi') = ?'''
+            args = [durum]
             if onceki_haric:
-                sql += ' AND "KitapID" <> ?'
-                params.append(haric_id)
+                sql += ' AND k."KitapID" <> ?'
+                args.append(haric_id)
             sql += ' ORDER BY RANDOM() LIMIT 1'
-            sonuc = tek(db, sql, params)
-            if sonuc:
-                return sonuc
+            row = tek(db, sql, args)
+            if row:
+                return row
     return None
+
+
 
 
 def isbn_kullaniliyor(db, isbn, haric_id=None):
@@ -163,7 +178,7 @@ def kitap_kaydet(db, veri, kitap_id=None):
     """Form doğrulaması app.py içinde; burada yalnızca parametreli SQL yazımı var."""
     yazar = tek(db, 'SELECT "YazarAdi", "YazarSoyadi" FROM "Yazarlar" WHERE "YazarID"=?', (veri["YazarID"],))
     yayinevi = tek(db, 'SELECT "YayineviAdi" FROM "YayınEvleri" WHERE "YayineviID"=?', (veri["YayinEviID"],))
-    if not yazar or not yayinevi:
+    if not yazar or (veri["YayinEviID"] is not None and not yayinevi):
         raise ValueError("Geçerli bir yazar ve yayınevi seçin.")
     gorunen_yazar = veri.get("KitapYazarAdi") or (yazar["YazarAdi"] + " " + yazar["YazarSoyadi"]).strip()
     if kitap_id is not None:
@@ -175,7 +190,7 @@ def kitap_kaydet(db, veri, kitap_id=None):
             gorunen_yazar = (yazar["YazarAdi"] + " " + yazar["YazarSoyadi"]).strip()
     alanlar = ["KitapAdi", "KitapBasimYili", "KitapYazarAdi", "KitapYayinevi",
               "YazarID", "YayinEviID", "Fiyat", "ISBN", "Kategori", "RafKodu", "Durum"]
-    degerler = [veri["KitapAdi"], veri["KitapBasimYili"], gorunen_yazar, yayinevi["YayineviAdi"],
+    degerler = [veri["KitapAdi"], veri["KitapBasimYili"], gorunen_yazar, yayinevi["YayineviAdi"] if yayinevi else None,
                 veri["YazarID"], veri["YayinEviID"], veri["Fiyat"],
                 veri["ISBN"], veri["Kategori"], veri["RafKodu"], veri["Durum"]]
     if kitap_id is None:
