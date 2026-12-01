@@ -5,8 +5,7 @@ import sqlite3
 
 KOK = Path(__file__).resolve().parent
 GITHUB_ORNEK_DB = KOK / "data" / "kutuphane_github_ornek.db"
-YEREL_DB = GITHUB_ORNEK_DB if GITHUB_ORNEK_DB.is_file() else KOK / "utkuerekincikutuphane.db"
-KATEGORILER = [
+YEREL_DB = KOK / "utkuerekincikutuphane.db"KATEGORILER = [
     "Veri Tabanı ve Yazılım", "Bilgi ve Belge Yönetimi", "Türk Edebiyatı",
     "Dünya Edebiyatı", "Tarih", "Felsefe ve Sosyoloji",
     "Bilim ve Teknoloji", "Araştırma Yöntemleri", "Diğer", "Belirtilmedi",
